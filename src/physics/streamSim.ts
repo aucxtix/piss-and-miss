@@ -8,6 +8,7 @@ import {
   Vec2,
 } from '../types/game';
 import {
+  BOUNCE_RESTITUTION,
   FIXED_DT,
   GROUND_Y,
   MAX_BOUNCES,
@@ -43,6 +44,7 @@ export interface LiveDroplet {
   alive: boolean;
   ageSec: number;
   bounces: number;
+  bouncedAtSec?: number;
   trail: Vec2[];
 }
 
@@ -61,6 +63,7 @@ export interface StreamSimConfig {
   parPressureMax?: number;
   chaosModifiers?: ActiveChaosModifiers;
   sunActive?: boolean;
+  maxDroplets?: number;
 }
 
 /**
@@ -104,7 +107,7 @@ export class LiveStreamSession {
     this.reset();
     this.config = config;
     this.active = true;
-    this.maxDroplets = 120; // Stream flows continuously until lead droplet impacts!
+    this.maxDroplets = config.maxDroplets ?? 56;
     this.spawnDroplet();
   }
 
@@ -136,16 +139,7 @@ export class LiveStreamSession {
   private spawnDroplet(): void {
     if (!this.config || this.spawnedCount >= this.maxDroplets) return;
     const nozzle = getNozzlePosition(this.config.playerPos, this.config.angleDeg);
-    // Subtle deterministic nozzle micro-spread only for visual thickness on trailing droplets,
-    // while droplet #1 (lead droplet) has zero spread and exact deterministic physics!
-    const spreadAngle =
-      this.spawnedCount === 0
-        ? 0
-        : ((this.spawnedCount % 5) - 2) *
-          0.18 *
-          (this.config.physics.pressureSensitivity ?? 1) *
-          (this.config.pressure / 100);
-    const vel = computeLaunchVelocity(this.config.angleDeg + spreadAngle, this.config.pressure);
+    const vel = computeLaunchVelocity(this.config.angleDeg, this.config.pressure);
 
     const drop: LiveDroplet = {
       id: this.nextId++,
@@ -162,6 +156,41 @@ export class LiveStreamSession {
       this.leadTrajectory.push({ x: nozzle.x, y: nozzle.y, t: 0 });
     }
     this.spawnedCount++;
+  }
+
+  private applyLiquidBounce(
+    drop: LiveDroplet,
+    isLead: boolean,
+    hitPoint: Vec2,
+    normal: Vec2
+  ): void {
+    drop.bounces++;
+    drop.bouncedAtSec = drop.ageSec;
+    if (isLead) {
+      drop.state = reflectParticleOnBounce(drop.state, hitPoint, normal, BOUNCE_RESTITUTION);
+      return;
+    }
+    // Realistic fluid splash dispersion for visual stream droplets:
+    // progressive energy loss + slight radial droplet breakup along surface tangent
+    const bounceDecay = drop.bounces === 1 ? 0.72 : drop.bounces === 2 ? 0.48 : 0.3;
+    const restitution = BOUNCE_RESTITUTION * bounceDecay * (0.82 + ((drop.id % 5) - 2) * 0.07);
+    const vn = Math.min(0, drop.state.vx * normal.x + drop.state.vy * normal.y);
+    const vnx = vn * normal.x;
+    const vny = vn * normal.y;
+    const vtx = drop.state.vx - vnx;
+    const vty = drop.state.vy - vny;
+    const tx = -normal.y;
+    const ty = normal.x;
+    const sprayBias = ((drop.id * 7) % 11) - 5; // -5..+5 natural fan spread
+    const tangentialSpeed = Math.hypot(vtx, vty);
+    const sprayJitter = (tangentialSpeed < 95 ? 28 : 13) * sprayBias;
+    const slip = 0.84;
+    drop.state = {
+      x: hitPoint.x + normal.x * 2,
+      y: hitPoint.y + normal.y * 2,
+      vx: vtx * slip - vnx * restitution + tx * sprayJitter,
+      vy: vty * slip - vny * restitution + ty * sprayJitter - (normal.y < -0.5 ? ((drop.id % 3) - 1) * 18 : 0),
+    };
   }
 
   public update(deltaSec: number): ShotResult | null {
@@ -191,7 +220,7 @@ export class LiveStreamSession {
 
     this.spawnTimerSec += dt;
     // Keep spawning continuous stream droplets until lead droplet makes its first impact
-    if (!this.leadFirstImpact && !this.leadEnded && this.spawnTimerSec >= 0.011 && this.spawnedCount < this.maxDroplets) {
+    if (!this.leadFirstImpact && !this.leadEnded && this.spawnTimerSec >= 0.015 && this.spawnedCount < this.maxDroplets) {
       this.spawnTimerSec = 0;
       this.spawnDroplet();
     }
@@ -354,8 +383,7 @@ export class LiveStreamSession {
           }
           const speed = Math.hypot(drop.state.vx, drop.state.vy);
           if (drop.bounces < MAX_BOUNCES && speed > 90) {
-            drop.bounces++;
-            drop.state = reflectParticleOnBounce(drop.state, hit.point, hit.normal);
+            this.applyLiquidBounce(drop, i === 0, hit.point, hit.normal);
             if (i === 0) {
               this.leadTrajectory.push({ x: hit.point.x, y: hit.point.y, t: this.elapsedSec });
               this.splashEvents.push({ x: hit.point.x, y: hit.point.y, kind: 'bounce' });
@@ -376,7 +404,7 @@ export class LiveStreamSession {
       }
       if (blocked) continue;
 
-      // Ground (bouncy ball physics!)
+      // Ground (realistic fluid ricochet)
       if (drop.state.y >= GROUND_Y) {
         const ratio = (GROUND_Y - drop.prevY) / (drop.state.y - drop.prevY || 1);
         const gx = drop.prevX + (drop.state.x - drop.prevX) * clamp(ratio, 0, 1);
@@ -384,8 +412,7 @@ export class LiveStreamSession {
         if (i === 0) this.leadFirstImpact = true;
         const speed = Math.hypot(drop.state.vx, drop.state.vy);
         if (drop.bounces < MAX_BOUNCES && speed > 90) {
-          drop.bounces++;
-          drop.state = reflectParticleOnBounce(drop.state, groundPt, { x: 0, y: -1 });
+          this.applyLiquidBounce(drop, i === 0, groundPt, { x: 0, y: -1 });
           if (i === 0) {
             this.leadTrajectory.push({ x: gx, y: GROUND_Y, t: this.elapsedSec });
             this.splashEvents.push({ x: gx, y: GROUND_Y, kind: 'bounce' });
@@ -399,6 +426,12 @@ export class LiveStreamSession {
         }
         drop.alive = false;
         this.splashEvents.push({ x: gx, y: GROUND_Y, kind: 'ground' });
+        continue;
+      }
+
+      // Visual bounced droplets fade into fine spray after ~0.58s
+      if (i > 0 && drop.bounces > 0 && drop.ageSec - (drop.bouncedAtSec ?? drop.ageSec) > 0.58) {
+        drop.alive = false;
         continue;
       }
 

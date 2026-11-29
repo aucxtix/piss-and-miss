@@ -1,14 +1,8 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { audioManager } from './audio/audioManager';
-import { AchievementsScreen } from './components/AchievementsScreen';
-import { GameView } from './components/GameView';
-import { LevelSelectScreen } from './components/LevelSelectScreen';
 import { MainMenu } from './components/MainMenu';
-import { ProgressScreen } from './components/ProgressScreen';
-import { SettingsModal } from './components/SettingsModal';
-import { WorldMapScreen } from './components/WorldMapScreen';
 import { getLevelById } from './levels/campaign';
-import { evaluateNewAchievements } from './systems/achievements';
+import { evaluateNewAchievements, COSMETICS } from './systems/achievements';
 import {
   generateDailyChallengeLevel,
   generateEndlessWaveLevel,
@@ -16,7 +10,6 @@ import {
 } from './systems/gameModes';
 import { loadSaveData, persistSaveData, resetSaveData } from './systems/saveManager';
 import { gameBridge } from './game/GameBridge';
-import { COSMETICS } from './systems/achievements';
 import {
   AchievementDef,
   GameMode,
@@ -27,6 +20,30 @@ import {
   ShotResult,
   WorldId,
 } from './types/game';
+
+const loadGameView = () => import('./components/GameView').then((m) => ({ default: m.GameView }));
+const GameView = lazy(loadGameView);
+const WorldMapScreen = lazy(() =>
+  import('./components/WorldMapScreen').then((m) => ({ default: m.WorldMapScreen }))
+);
+const LevelSelectScreen = lazy(() =>
+  import('./components/LevelSelectScreen').then((m) => ({ default: m.LevelSelectScreen }))
+);
+const ProgressScreen = lazy(() =>
+  import('./components/ProgressScreen').then((m) => ({ default: m.ProgressScreen }))
+);
+const AchievementsScreen = lazy(() =>
+  import('./components/AchievementsScreen').then((m) => ({ default: m.AchievementsScreen }))
+);
+const SettingsModal = lazy(() =>
+  import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }))
+);
+
+const ScreenLoader: React.FC = () => (
+  <div className="w-full h-full flex items-center justify-center bg-slate-950 text-amber-300 font-bold text-lg tracking-wide">
+    Loading Arena...
+  </div>
+);
 
 export const App: React.FC = () => {
   const [save, setSave] = useState<SaveData>(() => loadSaveData());
@@ -47,6 +64,24 @@ export const App: React.FC = () => {
       COSMETICS.find((c) => c.id === save.selectedCosmetic) ?? COSMETICS[0];
     gameBridge.notifyConfigUpdated();
   }, [save.settings, save.selectedCosmetic]);
+
+  // Warm-prefetch the Phaser game chunk during browser idle time so slower connections load cleanly
+  useEffect(() => {
+    const win = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (win.requestIdleCallback) {
+      const id = win.requestIdleCallback(() => {
+        void loadGameView();
+      }, { timeout: 1800 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(() => {
+      void loadGameView();
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const updateSave = useCallback((updater: (prev: SaveData) => SaveData) => {
     setSave((prev) => {
@@ -246,72 +281,74 @@ export const App: React.FC = () => {
         />
       )}
 
-      {screen === 'worlds' && (
-        <WorldMapScreen
-          save={save}
-          onSelectWorld={(worldId) => {
-            audioManager.playSfx('click');
-            setSelectedWorld(worldId);
-            setScreen('levels');
-          }}
-          onBack={() => setScreen('menu')}
-        />
-      )}
+      <Suspense fallback={<ScreenLoader />}>
+        {screen === 'worlds' && (
+          <WorldMapScreen
+            save={save}
+            onSelectWorld={(worldId) => {
+              audioManager.playSfx('click');
+              setSelectedWorld(worldId);
+              setScreen('levels');
+            }}
+            onBack={() => setScreen('menu')}
+          />
+        )}
 
-      {screen === 'levels' && (
-        <LevelSelectScreen
-          worldId={selectedWorld}
-          save={save}
-          onSelectLevel={(id) => launchCampaignLevel(id)}
-          onBack={() => setScreen('worlds')}
-        />
-      )}
+        {screen === 'levels' && (
+          <LevelSelectScreen
+            worldId={selectedWorld}
+            save={save}
+            onSelectLevel={(id) => launchCampaignLevel(id)}
+            onBack={() => setScreen('worlds')}
+          />
+        )}
 
-      {screen === 'achievements' && (
-        <AchievementsScreen
-          save={save}
-          onSelectCosmetic={(id) => {
-            audioManager.playSfx('click');
-            updateSave((prev) => ({ ...prev, selectedCosmetic: id }));
-          }}
-          onBack={() => setScreen('menu')}
-        />
-      )}
+        {screen === 'achievements' && (
+          <AchievementsScreen
+            save={save}
+            onSelectCosmetic={(id) => {
+              audioManager.playSfx('click');
+              updateSave((prev) => ({ ...prev, selectedCosmetic: id }));
+            }}
+            onBack={() => setScreen('menu')}
+          />
+        )}
 
-      {screen === 'progress' && (
-        <ProgressScreen save={save} onBack={() => setScreen('menu')} />
-      )}
+        {screen === 'progress' && (
+          <ProgressScreen save={save} onBack={() => setScreen('menu')} />
+        )}
 
-      {screen === 'playing' && (
-        <GameView
-          level={activeLevel}
-          mode={activeMode}
-          modeLabel={modeLabel}
-          save={save}
-          onUpdateSettings={handleUpdateSettings}
-          onOpenSettings={() => setShowSettingsModal(true)}
-          onLevelComplete={handleLevelComplete}
-          onNextLevel={handleNextLevel}
-          onExitToMenu={() => {
-            audioManager.playSfx('click');
-            setScreen('menu');
-          }}
-        />
-      )}
+        {screen === 'playing' && (
+          <GameView
+            level={activeLevel}
+            mode={activeMode}
+            modeLabel={modeLabel}
+            save={save}
+            onUpdateSettings={handleUpdateSettings}
+            onOpenSettings={() => setShowSettingsModal(true)}
+            onLevelComplete={handleLevelComplete}
+            onNextLevel={handleNextLevel}
+            onExitToMenu={() => {
+              audioManager.playSfx('click');
+              setScreen('menu');
+            }}
+          />
+        )}
 
-      {showSettingsModal && (
-        <SettingsModal
-          settings={save.settings}
-          onChange={handleUpdateSettings}
-          onResetProgress={() => {
-            const fresh = resetSaveData();
-            setSave(fresh);
-            setShowSettingsModal(false);
-            setScreen('menu');
-          }}
-          onClose={() => setShowSettingsModal(false)}
-        />
-      )}
+        {showSettingsModal && (
+          <SettingsModal
+            settings={save.settings}
+            onChange={handleUpdateSettings}
+            onResetProgress={() => {
+              const fresh = resetSaveData();
+              setSave(fresh);
+              setShowSettingsModal(false);
+              setScreen('menu');
+            }}
+            onClose={() => setShowSettingsModal(false)}
+          />
+        )}
+      </Suspense>
     </div>
   );
 };

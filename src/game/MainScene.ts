@@ -47,8 +47,16 @@ function hexToNum(hex: string): number {
   return parseInt(hex.replace('#', ''), 16);
 }
 
+const isLowEndDevice =
+  typeof navigator !== 'undefined' &&
+  ((navigator.hardwareConcurrency ?? 8) <= 4 ||
+    ((navigator as unknown as { deviceMemory?: number }).deviceMemory ?? 8) <= 4);
+
+const MAX_ACTIVE_SPLASHES = isLowEndDevice ? 32 : 72;
+
 export class MainScene extends Phaser.Scene {
   private bgGraphics!: Phaser.GameObjects.Graphics;
+  private staticWorldGraphics!: Phaser.GameObjects.Graphics;
   private worldGraphics!: Phaser.GameObjects.Graphics;
   private characterGraphics!: Phaser.GameObjects.Graphics;
   private streamGraphics!: Phaser.GameObjects.Graphics;
@@ -88,6 +96,9 @@ export class MainScene extends Phaser.Scene {
   private keyUpHandler?: (e: KeyboardEvent) => void;
   private isPointerAiming = false;
   private lastEmittedStateKey = '';
+  private cachedAimKey = '';
+  private cachedAimPoints: { x: number; y: number }[] = [];
+  private lastCharDrawKey = '';
 
   constructor() {
     super('MainScene');
@@ -95,6 +106,7 @@ export class MainScene extends Phaser.Scene {
 
   public create(): void {
     this.bgGraphics = this.add.graphics();
+    this.staticWorldGraphics = this.add.graphics();
     this.worldGraphics = this.add.graphics();
     this.characterGraphics = this.add.graphics();
     this.streamGraphics = this.add.graphics();
@@ -161,7 +173,11 @@ export class MainScene extends Phaser.Scene {
       },
       startCharge: () => this.beginCharge(),
       releaseShot: () => this.fireShot(),
-      updateConfig: () => this.drawBackground(),
+      updateConfig: () => {
+        this.lastCharDrawKey = '';
+        this.drawBackground();
+        this.drawStaticWorld();
+      },
     });
 
     if (gameBridge.level) {
@@ -206,8 +222,12 @@ export class MainScene extends Phaser.Scene {
     this.secretCollectedThisRun = false;
     this.isNight = false;
     this.splashes = [];
+    this.cachedAimKey = '';
+    this.cachedAimPoints = [];
+    this.lastCharDrawKey = '';
     this.streamSim.reset();
     this.drawBackground();
+    this.drawStaticWorld();
     this.emitStateIfChanged(true);
   }
 
@@ -288,6 +308,7 @@ export class MainScene extends Phaser.Scene {
       parPressureMax: this.level.parPressureMax,
       chaosModifiers: this.activeChaosModifiers,
       sunActive: !this.isNight,
+      maxDroplets: isLowEndDevice || gameBridge.settings?.reducedMotion ? 38 : 56,
     });
 
     this.shotsUsed++;
@@ -523,25 +544,29 @@ export class MainScene extends Phaser.Scene {
         : kind === 'secret'
         ? 0xffbe0b
         : hexToNum(streamHex);
-    const count =
-      kind === 'sun' ? 28 : kind === 'hit' || kind === 'secret' ? 14 : kind === 'bounce' ? 4 : 6;
+    const rawCount =
+      kind === 'sun' ? 24 : kind === 'hit' || kind === 'secret' ? 12 : kind === 'bounce' ? 3 : 5;
+    const count = isLowEndDevice ? Math.max(2, Math.ceil(rawCount * 0.6)) : rawCount;
     for (let i = 0; i < count; i++) {
+      if (this.splashes.length >= MAX_ACTIVE_SPLASHES) {
+        this.splashes.shift();
+      }
       const ang = kind === 'sun' ? Math.random() * Math.PI * 2 : -Math.PI * Math.random();
       const spd =
         kind === 'sun'
-          ? 70 + Math.random() * 220
+          ? 70 + Math.random() * 210
           : kind === 'bounce'
-          ? 45 + Math.random() * 95
-          : 80 + Math.random() * 190;
+          ? 40 + Math.random() * 90
+          : 75 + Math.random() * 175;
       this.splashes.push({
         x,
         y,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd - (kind === 'sun' ? 0 : 40),
-        life: kind === 'sun' ? 0.75 + Math.random() * 0.45 : kind === 'bounce' ? 0.28 : 0.45 + Math.random() * 0.3,
-        maxLife: 1.2,
+        life: kind === 'sun' ? 0.7 + Math.random() * 0.4 : kind === 'bounce' ? 0.24 : 0.4 + Math.random() * 0.28,
+        maxLife: 1.1,
         color: baseColor,
-        radius: kind === 'sun' ? 6 + Math.random() * 6 : kind === 'bounce' ? 2.5 : 3 + Math.random() * 3,
+        radius: kind === 'sun' ? 5.5 + Math.random() * 5 : kind === 'bounce' ? 2.1 : 2.6 + Math.random() * 2.4,
       });
     }
   }
@@ -549,7 +574,11 @@ export class MainScene extends Phaser.Scene {
   private spawnConfetti(x: number, y: number): void {
     if (gameBridge.settings?.reducedMotion) return;
     const colors = [0xffbe0b, 0xff006e, 0x00b4d8, 0x2ec4b6, 0x8338ec];
-    for (let i = 0; i < 36; i++) {
+    const count = isLowEndDevice ? 20 : 32;
+    for (let i = 0; i < count; i++) {
+      if (this.splashes.length >= MAX_ACTIVE_SPLASHES) {
+        this.splashes.shift();
+      }
       const ang = -Math.PI + Math.random() * Math.PI * 2;
       const spd = 120 + Math.random() * 280;
       this.splashes.push({
@@ -606,7 +635,7 @@ export class MainScene extends Phaser.Scene {
     g.fillStyle(top.color, 1);
     g.fillRect(extLeft, -1000, extWidth, 1002);
 
-    const bands = 18;
+    const bands = isLowEndDevice ? 10 : 14;
     const bandH = Math.ceil(GROUND_Y / bands);
     for (let i = 0; i < bands; i++) {
       const t = i / (bands - 1);
@@ -618,7 +647,8 @@ export class MainScene extends Phaser.Scene {
 
     // Starfield in Night Mode across full extended sky
     if (this.isNight) {
-      for (let i = 0; i < 64; i++) {
+      const starCount = isLowEndDevice ? 32 : 56;
+      for (let i = 0; i < starCount; i++) {
         const sx = ((i * 197 + 43) % (WORLD_WIDTH + 800)) - 400;
         const sy = ((i * 113 + 29) % (GROUND_Y - 120)) - 120;
         const sr = i % 4 === 0 ? 2.8 : 1.7;
@@ -679,6 +709,49 @@ export class MainScene extends Phaser.Scene {
     g.lineBetween(extLeft, GROUND_Y, extLeft + extWidth, GROUND_Y);
   }
 
+  private isObstacleStatic(obs: LevelConfig['obstacles'][number]): boolean {
+    return (
+      !(obs.moveRange && obs.moveSpeed) &&
+      !obs.rotationSpeedDeg &&
+      !obs.togglePeriodSec
+    );
+  }
+
+  private drawStaticWorld(): void {
+    const sg = this.staticWorldGraphics;
+    sg.clear();
+    if (!this.level) return;
+    const theme = WORLD_THEMES[this.level.worldId];
+
+    for (const obs of this.level.obstacles) {
+      if (!this.isObstacleStatic(obs)) continue;
+      const rotRad = ((obs.rotationDeg ?? 0) * Math.PI) / 180;
+      const baseHex =
+        obs.kind === 'rotating-bar'
+          ? 0xe76f51
+          : obs.kind === 'moving-platform'
+          ? 0x0077b6
+          : obs.kind === 'barrier'
+          ? 0xff4d6d
+          : hexToNum(theme.buildingColor);
+
+      this.drawRotatedRect(sg, obs.x, obs.y, obs.width, obs.height, rotRad, baseHex, 1);
+
+      if (obs.kind === 'building' && obs.width >= 48 && obs.height >= 90) {
+        sg.fillStyle(0xffe9a8, 0.75);
+        const cols = Math.max(1, Math.floor((obs.width - 16) / 26));
+        const rows = Math.max(1, Math.floor((obs.height - 24) / 36));
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const wx = obs.x - (cols - 1) * 12 + c * 24 - 6;
+            const wy = obs.y - obs.height / 2 + 16 + r * 32;
+            sg.fillRoundedRect(wx, wy, 12, 16, 3);
+          }
+        }
+      }
+    }
+  }
+
   private renderFrame(): void {
     if (!this.level) return;
     const theme = WORLD_THEMES[this.level.worldId];
@@ -697,8 +770,9 @@ export class MainScene extends Phaser.Scene {
     if (Math.abs(globalWind.x) > 12) {
       const dirSign = globalWind.x > 0 ? 1 : -1;
       const windSpeed = clamp(Math.abs(globalWind.x) * 0.85, 60, 420);
+      const streakCount = isLowEndDevice ? 5 : 8;
       wg.lineStyle(2.5, this.isNight ? 0x90e0ef : 0xffffff, 0.45);
-      for (let i = 0; i < 8; i++) {
+      for (let i = 0; i < streakCount; i++) {
         const rawX = ((this.levelTimeSec * windSpeed * dirSign + i * 175) % (WORLD_WIDTH + 140) + WORLD_WIDTH + 140) % (WORLD_WIDTH + 140) - 70;
         const wy = 90 + (i % 4) * 95;
         const len = 32 + (Math.abs(globalWind.x) / 20);
@@ -782,8 +856,9 @@ export class MainScene extends Phaser.Scene {
       wg.strokeCircle(ring.x, ring.y, ring.radius + 3);
     }
 
-    // 6. Obstacles (static, moving, rotating, toggling)
+    // 6. Dynamic Obstacles (static obstacles live in staticWorldGraphics)
     for (const obs of this.level.obstacles) {
+      if (this.isObstacleStatic(obs)) continue;
       const dyn = getObstacleStateAtTime(obs, this.levelTimeSec);
       const extraSpin =
         obs.rotationSpeedDeg && this.activeChaosModifiers.extraObstacleSpinDegPerSec
@@ -924,42 +999,66 @@ export class MainScene extends Phaser.Scene {
 
   private drawAimPreview(g: Phaser.GameObjects.Graphics): void {
     if (!this.level) return;
-    const nozzle = getNozzlePosition(this.level.playerPos, this.angleDeg);
-    const vel = computeLaunchVelocity(this.angleDeg, this.pressure);
-    let sim = { x: nozzle.x, y: nozzle.y, vx: vel.x, vy: vel.y };
+    const isDynamicWind =
+      Boolean(this.level.physics.gustPeriodSec) ||
+      this.level.airflowZones.some((z) => z.pulsing);
+    const timeBucket = isDynamicWind ? Math.floor(this.levelTimeSec * 12) : 0;
+    const key = `${this.level.id}|${this.angleDeg.toFixed(2)}|${this.pressure.toFixed(1)}|${this.activeChaosBanner ?? ''}|${timeBucket}`;
 
-    // Short 0.45s preview arc so player reads direction & initial pressure without auto-solving wind/obstacles
-    const steps = 28;
-    const stepDt = 1 / 60;
-    for (let i = 1; i <= steps; i++) {
-      sim = stepPhysicsParticle(
-        sim,
-        this.levelTimeSec + i * stepDt,
-        stepDt,
-        this.level.physics,
-        this.level.airflowZones,
-        this.activeChaosModifiers
-      );
-      if (i % 3 === 0) {
-        const alpha = 0.85 * (1 - i / (steps + 4));
-        g.fillStyle(0x1e1b2e, alpha);
-        g.fillCircle(sim.x, sim.y, 4.2);
-        g.fillStyle(0xffbe0b, alpha);
-        g.fillCircle(sim.x, sim.y, 2.5);
+    if (key !== this.cachedAimKey) {
+      this.cachedAimKey = key;
+      const nozzle = getNozzlePosition(this.level.playerPos, this.angleDeg);
+      const vel = computeLaunchVelocity(this.angleDeg, this.pressure);
+      let sim = { x: nozzle.x, y: nozzle.y, vx: vel.x, vy: vel.y };
+      const pts: { x: number; y: number }[] = [];
+      const steps = 28;
+      const stepDt = 1 / 60;
+      for (let i = 1; i <= steps; i++) {
+        sim = stepPhysicsParticle(
+          sim,
+          this.levelTimeSec + i * stepDt,
+          stepDt,
+          this.level.physics,
+          this.level.airflowZones,
+          this.activeChaosModifiers
+        );
+        if (i % 3 === 0) {
+          pts.push({ x: sim.x, y: sim.y });
+        }
       }
+      this.cachedAimPoints = pts;
+    }
+
+    const total = this.cachedAimPoints.length;
+    for (let i = 0; i < total; i++) {
+      const pt = this.cachedAimPoints[i];
+      const alpha = 0.85 * (1 - (i + 1) / (total + 2));
+      g.fillStyle(0x1e1b2e, alpha);
+      g.fillCircle(pt.x, pt.y, 4.2);
+      g.fillStyle(0xffbe0b, alpha);
+      g.fillCircle(pt.x, pt.y, 2.5);
     }
   }
 
   private drawCharacter(): void {
     if (!this.level) return;
-    const cg = this.characterGraphics;
-    cg.clear();
-
+    const animated =
+      this.isShooting || this.expression === 'strain' || this.expression === 'celebrate';
     const cos = gameBridge.cosmetic ?? {
       shirtColor: '#111827',
       hatColor: '#111827',
       streamColor: '#ffd60a',
     };
+    if (!animated) {
+      const drawKey = `${this.level.id}|${this.angleDeg.toFixed(2)}|${this.pressure.toFixed(0)}|${this.expression}|${this.levelCompleted}|${cos.shirtColor}|${cos.hatColor}`;
+      if (drawKey === this.lastCharDrawKey) return;
+      this.lastCharDrawKey = drawKey;
+    } else {
+      this.lastCharDrawKey = '';
+    }
+
+    const cg = this.characterGraphics;
+    cg.clear();
     const stickColor = hexToNum(cos.shirtColor);
     const hairColor = hexToNum(cos.hatColor);
 
@@ -1135,48 +1234,94 @@ export class MainScene extends Phaser.Scene {
 
     const streamHex = gameBridge.cosmetic?.streamColor ?? '#ffd60a';
     const color = hexToNum(streamHex);
-    const aliveDrops = this.streamSim.droplets.filter((d) => d.alive);
-    if (aliveDrops.length === 0) return;
+    const droplets = this.streamSim.droplets;
+    if (droplets.length === 0) return;
 
-    const unbouncedDrops = aliveDrops.filter((d) => d.bounces === 0);
-    const bouncedDrops = aliveDrops.filter((d) => d.bounces > 0);
-
-    // Draw continuous ribbon connecting unbounced airborne stream from nozzle
     const nozzle = this.level ? getNozzlePosition(this.level.playerPos, this.angleDeg) : null;
-    if (unbouncedDrops.length > 0 && nozzle) {
-      sg.lineStyle(9, 0x1e1b2e, 0.22);
-      sg.beginPath();
-      sg.moveTo(nozzle.x, nozzle.y);
-      for (let i = unbouncedDrops.length - 1; i >= 0; i--) {
-        sg.lineTo(unbouncedDrops[i].state.x, unbouncedDrops[i].state.y);
+
+    // 1. Continuous airborne liquid arc (never bridges across empty sky or bounced segments)
+    const drawChain = (lineWidth: number, strokeColor: number, strokeAlpha: number): void => {
+      sg.lineStyle(lineWidth, strokeColor, strokeAlpha);
+      let drawingChain = false;
+      let prevX = 0;
+      let prevY = 0;
+      let prevId = -1;
+
+      for (let i = droplets.length - 1; i >= 0; i--) {
+        const drop = droplets[i];
+        if (!drop.alive || drop.bounces > 0) {
+          if (drawingChain) {
+            sg.strokePath();
+            drawingChain = false;
+          }
+          continue;
+        }
+        const x = drop.state.x;
+        const y = drop.state.y;
+        if (!drawingChain) {
+          sg.beginPath();
+          // Connect from nozzle ONLY while the newest unbounced droplet is still leaving the nozzle
+          if (nozzle && (x - nozzle.x) * (x - nozzle.x) + (y - nozzle.y) * (y - nozzle.y) <= 44 * 44) {
+            sg.moveTo(nozzle.x, nozzle.y);
+            sg.lineTo(x, y);
+          } else {
+            sg.moveTo(x, y);
+          }
+          drawingChain = true;
+        } else {
+          const distSq = (x - prevX) * (x - prevX) + (y - prevY) * (y - prevY);
+          if (Math.abs(prevId - drop.id) <= 2 && distSq <= 56 * 56) {
+            sg.lineTo(x, y);
+          } else {
+            sg.strokePath();
+            sg.beginPath();
+            sg.moveTo(x, y);
+          }
+        }
+        prevX = x;
+        prevY = y;
+        prevId = drop.id;
       }
-      sg.strokePath();
-
-      sg.lineStyle(6.5, color, 0.94);
-      sg.beginPath();
-      sg.moveTo(nozzle.x, nozzle.y);
-      for (let i = unbouncedDrops.length - 1; i >= 0; i--) {
-        sg.lineTo(unbouncedDrops[i].state.x, unbouncedDrops[i].state.y);
+      if (drawingChain) {
+        sg.strokePath();
       }
-      sg.strokePath();
-    }
+    };
 
-    for (const drop of unbouncedDrops) {
-      sg.fillStyle(0xffffff, 0.85);
-      sg.fillCircle(drop.state.x, drop.state.y, 4.8);
-      sg.fillStyle(color, 1);
-      sg.fillCircle(drop.state.x, drop.state.y, 3.6);
-    }
+    drawChain(5.8, color, 0.92);
+    drawChain(2.2, 0xfff8c5, 0.72);
 
-    // Bounced droplets render as plump bouncy golden balls!
-    for (const drop of bouncedDrops) {
-      const ballR = Math.max(4.5, 7 - drop.bounces * 0.7);
-      sg.lineStyle(2, 0x1e1b2e, 0.75);
-      sg.fillStyle(color, 1);
-      sg.fillCircle(drop.state.x, drop.state.y, ballR);
-      sg.strokeCircle(drop.state.x, drop.state.y, ballR);
-      sg.fillStyle(0xffffff, 0.85);
-      sg.fillCircle(drop.state.x - ballR * 0.3, drop.state.y - ballR * 0.3, ballR * 0.32);
+    // 2. Leading stream tip & realistic velocity-stretched bounced fluid beads
+    for (let i = 0; i < droplets.length; i++) {
+      const drop = droplets[i];
+      if (!drop.alive) continue;
+      const x = drop.state.x;
+      const y = drop.state.y;
+
+      if (drop.bounces === 0) {
+        if (i === 0) {
+          sg.fillStyle(color, 0.96);
+          sg.fillCircle(x, y, 4.2);
+          sg.fillStyle(0xfffbe6, 0.85);
+          sg.fillCircle(x, y, 2.0);
+        }
+        continue;
+      }
+
+      const bounceAge = drop.ageSec - (drop.bouncedAtSec ?? drop.ageSec);
+      const fade = i === 0 ? 0.9 : clamp(1 - bounceAge / 0.58, 0.12, 0.92);
+      const r = clamp(3.6 - drop.bounces * 0.75, 1.7, 3.6) * (0.55 + 0.45 * fade);
+      const speed = Math.hypot(drop.state.vx, drop.state.vy);
+      if (speed > 65) {
+        const stretch = clamp(speed * 0.015, 2, 9);
+        const ux = drop.state.vx / speed;
+        const uy = drop.state.vy / speed;
+        sg.lineStyle(r * 1.45, color, 0.65 * fade);
+        sg.lineBetween(x - ux * stretch, y - uy * stretch, x, y);
+      }
+      sg.fillStyle(color, 0.9 * fade);
+      sg.fillCircle(x, y, r);
+      sg.fillStyle(0xfff9db, 0.75 * fade);
+      sg.fillCircle(x - r * 0.25, y - r * 0.25, r * 0.36);
     }
   }
 

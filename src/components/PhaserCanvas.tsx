@@ -10,6 +10,11 @@ export const PhaserCanvas: React.FC = () => {
   useEffect(() => {
     if (!containerRef.current || gameRef.current) return;
 
+    const isLowEnd =
+      typeof navigator !== 'undefined' &&
+      ((navigator.hardwareConcurrency ?? 8) <= 4 ||
+        ((navigator as unknown as { deviceMemory?: number }).deviceMemory ?? 8) <= 4);
+
     const config: Phaser.Types.Core.GameConfig = {
       type: Phaser.AUTO,
       parent: containerRef.current,
@@ -20,10 +25,15 @@ export const PhaserCanvas: React.FC = () => {
         mode: Phaser.Scale.EXPAND,
         autoCenter: Phaser.Scale.CENTER_BOTH,
       },
+      fps: {
+        target: isLowEnd ? 45 : 60,
+        smoothStep: true,
+      },
       scene: [MainScene],
       render: {
-        antialias: true,
-        roundPixels: false,
+        antialias: !isLowEnd,
+        roundPixels: true,
+        powerPreference: 'default',
       },
     };
 

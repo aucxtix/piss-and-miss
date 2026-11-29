@@ -5,6 +5,9 @@ export default defineConfig({
   plugins: [react()],
   build: {
     outDir: 'dist',
+    target: 'es2020',
+    minify: 'esbuild',
+    cssCodeSplit: true,
     sourcemap: false,
     chunkSizeWarningLimit: 1600,
     rollupOptions: {

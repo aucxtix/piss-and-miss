@@ -22,6 +22,11 @@ import {
 } from '../physics/simulator';
 import { LiveStreamSession } from '../physics/streamSim';
 import { computeLevelStars } from '../systems/achievements';
+import {
+  GraphicsProfile,
+  resolveGraphicsProfile,
+  resolveResolutionScale,
+} from '../systems/quality';
 import { CharacterExpression, LevelConfig, ShotResult, TrajectoryPoint } from '../types/game';
 import { gameBridge } from './GameBridge';
 
@@ -46,13 +51,6 @@ interface Cloud {
 function hexToNum(hex: string): number {
   return parseInt(hex.replace('#', ''), 16);
 }
-
-const isLowEndDevice =
-  typeof navigator !== 'undefined' &&
-  ((navigator.hardwareConcurrency ?? 8) <= 4 ||
-    ((navigator as unknown as { deviceMemory?: number }).deviceMemory ?? 8) <= 4);
-
-const MAX_ACTIVE_SPLASHES = isLowEndDevice ? 32 : 72;
 
 export class MainScene extends Phaser.Scene {
   private bgGraphics!: Phaser.GameObjects.Graphics;
@@ -99,6 +97,8 @@ export class MainScene extends Phaser.Scene {
   private cachedAimKey = '';
   private cachedAimPoints: { x: number; y: number }[] = [];
   private lastCharDrawKey = '';
+  private quality: GraphicsProfile = resolveGraphicsProfile(gameBridge.settings);
+  private resScale = resolveResolutionScale(gameBridge.settings);
 
   constructor() {
     super('MainScene');
@@ -174,11 +174,11 @@ export class MainScene extends Phaser.Scene {
       startCharge: () => this.beginCharge(),
       releaseShot: () => this.fireShot(),
       updateConfig: () => {
-        this.lastCharDrawKey = '';
-        this.drawBackground();
-        this.drawStaticWorld();
+        this.applyDisplaySettings();
       },
     });
+
+    this.applyDisplaySettings(true);
 
     if (gameBridge.level) {
       this.setupLevel(gameBridge.level);
@@ -194,11 +194,40 @@ export class MainScene extends Phaser.Scene {
     });
   }
 
+  private applyDisplaySettings(initial = false): void {
+    this.quality = resolveGraphicsProfile(gameBridge.settings);
+    const nextRes = resolveResolutionScale(gameBridge.settings);
+    const resChanged = nextRes !== this.resScale;
+    this.resScale = nextRes;
+
+    const targetW = Math.round(WORLD_WIDTH * this.resScale);
+    const targetH = Math.round(WORLD_HEIGHT * this.resScale);
+    const cfg = this.game.config as unknown as { width: number; height: number };
+    if (cfg.width !== targetW || cfg.height !== targetH || resChanged) {
+      cfg.width = targetW;
+      cfg.height = targetH;
+      if (!initial) {
+        this.scale.setGameSize(targetW, targetH);
+        this.scale.refresh();
+      }
+    }
+
+    this.game.loop.targetFps = this.quality.targetFps;
+    this.updateCameraViewport();
+
+    if (!initial && this.level) {
+      this.lastCharDrawKey = '';
+      this.drawBackground();
+      this.drawStaticWorld();
+    }
+  }
+
   private updateCameraViewport(): void {
     const cam = this.cameras?.main;
     if (!cam) return;
-    cam.scrollX = -(this.scale.width - WORLD_WIDTH) / 2;
-    cam.scrollY = -(this.scale.height - WORLD_HEIGHT) / 2;
+    cam.setZoom(this.resScale);
+    cam.centerOn(WORLD_WIDTH / 2, WORLD_HEIGHT / 2);
+    cam.setRoundPixels(this.quality.roundPixels);
   }
 
   private setupLevel(level: LevelConfig): void {
@@ -308,7 +337,7 @@ export class MainScene extends Phaser.Scene {
       parPressureMax: this.level.parPressureMax,
       chaosModifiers: this.activeChaosModifiers,
       sunActive: !this.isNight,
-      maxDroplets: isLowEndDevice || gameBridge.settings?.reducedMotion ? 38 : 56,
+      maxDroplets: this.quality.maxDroplets,
     });
 
     this.shotsUsed++;
@@ -546,9 +575,14 @@ export class MainScene extends Phaser.Scene {
         : hexToNum(streamHex);
     const rawCount =
       kind === 'sun' ? 24 : kind === 'hit' || kind === 'secret' ? 12 : kind === 'bounce' ? 3 : 5;
-    const count = isLowEndDevice ? Math.max(2, Math.ceil(rawCount * 0.6)) : rawCount;
+    const count =
+      this.quality.tier === 'low'
+        ? Math.max(2, Math.ceil(rawCount * 0.55))
+        : this.quality.tier === 'medium'
+        ? Math.max(2, Math.ceil(rawCount * 0.8))
+        : rawCount;
     for (let i = 0; i < count; i++) {
-      if (this.splashes.length >= MAX_ACTIVE_SPLASHES) {
+      if (this.splashes.length >= this.quality.maxSplashes) {
         this.splashes.shift();
       }
       const ang = kind === 'sun' ? Math.random() * Math.PI * 2 : -Math.PI * Math.random();
@@ -574,9 +608,9 @@ export class MainScene extends Phaser.Scene {
   private spawnConfetti(x: number, y: number): void {
     if (gameBridge.settings?.reducedMotion) return;
     const colors = [0xffbe0b, 0xff006e, 0x00b4d8, 0x2ec4b6, 0x8338ec];
-    const count = isLowEndDevice ? 20 : 32;
+    const count = this.quality.confettiCount;
     for (let i = 0; i < count; i++) {
-      if (this.splashes.length >= MAX_ACTIVE_SPLASHES) {
+      if (this.splashes.length >= this.quality.maxSplashes) {
         this.splashes.shift();
       }
       const ang = -Math.PI + Math.random() * Math.PI * 2;
@@ -635,7 +669,7 @@ export class MainScene extends Phaser.Scene {
     g.fillStyle(top.color, 1);
     g.fillRect(extLeft, -1000, extWidth, 1002);
 
-    const bands = isLowEndDevice ? 10 : 14;
+    const bands = this.quality.skyBands;
     const bandH = Math.ceil(GROUND_Y / bands);
     for (let i = 0; i < bands; i++) {
       const t = i / (bands - 1);
@@ -647,7 +681,7 @@ export class MainScene extends Phaser.Scene {
 
     // Starfield in Night Mode across full extended sky
     if (this.isNight) {
-      const starCount = isLowEndDevice ? 32 : 56;
+      const starCount = this.quality.starCount;
       for (let i = 0; i < starCount; i++) {
         const sx = ((i * 197 + 43) % (WORLD_WIDTH + 800)) - 400;
         const sy = ((i * 113 + 29) % (GROUND_Y - 120)) - 120;
@@ -770,7 +804,7 @@ export class MainScene extends Phaser.Scene {
     if (Math.abs(globalWind.x) > 12) {
       const dirSign = globalWind.x > 0 ? 1 : -1;
       const windSpeed = clamp(Math.abs(globalWind.x) * 0.85, 60, 420);
-      const streakCount = isLowEndDevice ? 5 : 8;
+      const streakCount = this.quality.windStreaks;
       wg.lineStyle(2.5, this.isNight ? 0x90e0ef : 0xffffff, 0.45);
       for (let i = 0; i < streakCount; i++) {
         const rawX = ((this.levelTimeSec * windSpeed * dirSign + i * 175) % (WORLD_WIDTH + 140) + WORLD_WIDTH + 140) % (WORLD_WIDTH + 140) - 70;

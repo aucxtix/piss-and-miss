@@ -33,6 +33,8 @@ class AudioManager {
     subtitlesEnabled: true,
     reducedMotion: false,
     showTrajectoryHint: true,
+    graphicsQuality: 'auto',
+    resolutionScale: 'auto',
   };
 
   private lastPlayedByCategory: Partial<Record<VoiceCategory, string>> = {};

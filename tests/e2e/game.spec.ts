@@ -154,7 +154,24 @@ test.describe('PISS & MISS End-to-End Browser Suite', () => {
     await page.getByTestId('menu-settings-btn').click();
     await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
     await page.getByTestId('settings-mute-toggle').click();
+    await page.getByTestId('settings-quality-low').click();
+    await page.getByTestId('settings-res-0.75').click();
+    await expect(page.getByText('Active: low')).toBeVisible();
+    await expect(page.getByText('Active: 0.75x')).toBeVisible();
+    await page.getByTestId('settings-quality-high').click();
+    await page.getByTestId('settings-res-2').click();
+    await expect(page.getByText('Active: high')).toBeVisible();
+    await expect(page.getByText('Active: 2x')).toBeVisible();
     await page.getByLabel('Close settings').click();
+
+    await page.getByTestId('menu-play-btn').click();
+    const canvasAttrs = await page.locator('[data-testid="phaser-container"] canvas').evaluate((el) => ({
+      width: (el as HTMLCanvasElement).width,
+      height: (el as HTMLCanvasElement).height,
+    }));
+    expect(canvasAttrs.width).toBeGreaterThanOrEqual(2500);
+    await page.getByTestId('hud-pause-btn').click();
+    await page.getByTestId('pause-exit-btn').click();
 
     await page.getByTestId('mode-daily-btn').click();
     await expect(page.getByText('DAILY CHALLENGE', { exact: true })).toBeVisible();

@@ -202,6 +202,9 @@ export interface LevelProgress {
   bestGhost?: TrajectoryPoint[];
 }
 
+export type GraphicsQualitySetting = 'auto' | 'low' | 'medium' | 'high';
+export type ResolutionScaleSetting = 'auto' | 0.75 | 1 | 1.5 | 2;
+
 export interface GameSettings {
   masterVolume: number; // 0..1
   sfxVolume: number; // 0..1
@@ -210,6 +213,8 @@ export interface GameSettings {
   subtitlesEnabled: boolean;
   reducedMotion: boolean;
   showTrajectoryHint: boolean;
+  graphicsQuality: GraphicsQualitySetting;
+  resolutionScale: ResolutionScaleSetting;
 }
 
 export interface SaveData {

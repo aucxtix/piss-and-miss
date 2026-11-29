@@ -12,6 +12,8 @@ export function createDefaultSettings(): GameSettings {
     subtitlesEnabled: true,
     reducedMotion: false,
     showTrajectoryHint: true,
+    graphicsQuality: 'auto',
+    resolutionScale: 'auto',
   };
 }
 

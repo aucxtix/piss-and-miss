@@ -4,7 +4,8 @@ import { getLevelById } from '../../src/levels/campaign';
 import { simulateLevelWithInput } from '../../src/physics/simulator';
 import { computeLevelStars, evaluateNewAchievements } from '../../src/systems/achievements';
 import { generateDailyChallengeLevel, generateEndlessWaveLevel } from '../../src/systems/gameModes';
-import { createDefaultSave, migrateSave } from '../../src/systems/saveManager';
+import { resolveGraphicsProfile, resolveResolutionScale } from '../../src/systems/quality';
+import { createDefaultSave, createDefaultSettings, migrateSave } from '../../src/systems/saveManager';
 
 describe('Game Systems Integration Tests', () => {
   it('computes 3 stars for bullseye or one-shot trick ring clears', () => {
@@ -63,5 +64,22 @@ describe('Game Systems Integration Tests', () => {
       simulateLevelWithInput(w3, w3.verifiedSolution.angleDeg, w3.verifiedSolution.pressure, 0)
         .hitTarget
     ).toBe(true);
+  });
+
+  it('resolves explicit graphics quality tiers and resolution scales accurately', () => {
+    const base = createDefaultSettings();
+    const low = resolveGraphicsProfile({ ...base, graphicsQuality: 'low' });
+    const high = resolveGraphicsProfile({ ...base, graphicsQuality: 'high' });
+
+    expect(low.tier).toBe('low');
+    expect(high.tier).toBe('high');
+    expect(high.skyBands).toBeGreaterThan(low.skyBands);
+    expect(high.maxDroplets).toBeGreaterThan(low.maxDroplets);
+    expect(high.maxSplashes).toBeGreaterThan(low.maxSplashes);
+    expect(high.antialias).toBe(true);
+    expect(low.antialias).toBe(false);
+
+    expect(resolveResolutionScale({ ...base, resolutionScale: 0.75 })).toBe(0.75);
+    expect(resolveResolutionScale({ ...base, resolutionScale: 2 })).toBe(2);
   });
 });

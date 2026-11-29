@@ -1,0 +1,25 @@
+:root {
+  /* Core Palette — Cartoon Arcade Daylight Theme */
+  --color-bg: #111827;
+  --color-surface: #fff9e6;
+  --color-surface-alt: #ffe9a8;
+  --color-card: #ffffff;
+  --color-ink: #1e1b2e;
+  --color-muted: #5b5770;
+  --color-outline: #1e1b2e;
+
+  /* Brand Accents */
+  --color-primary: #ffbe0b;
+  --color-primary-dark: #e09f00;
+  --color-accent: #00b4d8;
+  --color-accent-dark: #0077b6;
+  --color-success: #2ec4b6;
+  --color-danger: #ff4d6d;
+  --color-purple: #8338ec;
+
+  /* Shadows & Radii */
+  --shadow-cartoon: 0 5px 0 var(--color-outline);
+  --shadow-cartoon-sm: 0 3px 0 var(--color-outline);
+  --radius-card: 20px;
+  --radius-btn: 14px;
+}

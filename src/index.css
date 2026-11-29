@@ -1,0 +1,75 @@
+@import './styles/tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+  user-select: none;
+}
+
+.arcade-card {
+  background: var(--color-surface);
+  border: 3px solid var(--color-outline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-cartoon);
+}
+
+.arcade-btn {
+  border: 3px solid var(--color-outline);
+  border-radius: var(--radius-btn);
+  box-shadow: var(--shadow-cartoon-sm);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+  font-family: 'Fredoka', 'Baloo 2', sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.arcade-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 var(--color-outline);
+}
+
+.arcade-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--color-outline);
+}
+
+.arcade-btn:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.arcade-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Custom scrollbar for level select / achievements */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(30, 27, 46, 0.08);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(30, 27, 46, 0.3);
+  border-radius: 999px;
+}

@@ -1272,75 +1272,92 @@ export class MainScene extends Phaser.Scene {
     if (droplets.length === 0) return;
 
     const nozzle = this.level ? getNozzlePosition(this.level.playerPos, this.angleDeg) : null;
+    const pressureFactor = 0.85 + (this.pressure / 100) * 0.32;
 
-    // 1. Continuous airborne liquid arc (never bridges across empty sky or bounced segments)
-    const drawChain = (lineWidth: number, strokeColor: number, strokeAlpha: number): void => {
-      sg.lineStyle(lineWidth, strokeColor, strokeAlpha);
-      let drawingChain = false;
-      let prevX = 0;
-      let prevY = 0;
-      let prevId = -1;
+    // 1. Thick flowing water stream: outer translucent wet sheen + pulsing tapered liquid segments
+    let prevX = 0;
+    let prevY = 0;
+    let prevId = -1;
+    let hasPrev = false;
 
-      for (let i = droplets.length - 1; i >= 0; i--) {
-        const drop = droplets[i];
-        if (!drop.alive || drop.bounces > 0) {
-          if (drawingChain) {
-            sg.strokePath();
-            drawingChain = false;
-          }
-          continue;
-        }
-        const x = drop.state.x;
-        const y = drop.state.y;
-        if (!drawingChain) {
-          sg.beginPath();
-          // Connect from nozzle ONLY while the newest unbounced droplet is still leaving the nozzle
-          if (nozzle && (x - nozzle.x) * (x - nozzle.x) + (y - nozzle.y) * (y - nozzle.y) <= 44 * 44) {
-            sg.moveTo(nozzle.x, nozzle.y);
-            sg.lineTo(x, y);
-          } else {
-            sg.moveTo(x, y);
-          }
-          drawingChain = true;
-        } else {
-          const distSq = (x - prevX) * (x - prevX) + (y - prevY) * (y - prevY);
-          if (Math.abs(prevId - drop.id) <= 2 && distSq <= 56 * 56) {
-            sg.lineTo(x, y);
-          } else {
-            sg.strokePath();
-            sg.beginPath();
-            sg.moveTo(x, y);
-          }
-        }
-        prevX = x;
-        prevY = y;
-        prevId = drop.id;
-      }
-      if (drawingChain) {
-        sg.strokePath();
-      }
-    };
-
-    drawChain(5.8, color, 0.92);
-    drawChain(2.2, 0xfff8c5, 0.72);
-
-    // 2. Leading stream tip & realistic velocity-stretched bounced fluid beads
-    for (let i = 0; i < droplets.length; i++) {
+    for (let i = droplets.length - 1; i >= 0; i--) {
       const drop = droplets[i];
-      if (!drop.alive) continue;
-      const x = drop.state.x;
-      const y = drop.state.y;
-
-      if (drop.bounces === 0) {
-        if (i === 0) {
-          sg.fillStyle(color, 0.96);
-          sg.fillCircle(x, y, 4.2);
-          sg.fillStyle(0xfffbe6, 0.85);
-          sg.fillCircle(x, y, 2.0);
-        }
+      if (!drop.alive || drop.bounces > 0) {
+        hasPrev = false;
         continue;
       }
 
+      const x = drop.state.x;
+      const y = drop.state.y;
+      const speed = Math.hypot(drop.state.vx, drop.state.vy) || 1;
+      const ux = drop.state.vx / speed;
+      const uy = drop.state.vy / speed;
+
+      // Natural fluid pulse + gentle tapering along flight (thicker at origin, beading toward tip)
+      const pulse = Math.sin(drop.id * 1.15 - this.levelTimeSec * 26) * 1.05;
+      const taper = clamp(1 - drop.ageSec * 0.34, 0.48, 1.0);
+      const thick = clamp((7.4 * taper + pulse) * pressureFactor, 3.2, 10.2);
+
+      // Anchor smoothly to nozzle only while the newest droplet is still right at the tip
+      if (!hasPrev && nozzle && (x - nozzle.x) * (x - nozzle.x) + (y - nozzle.y) * (y - nozzle.y) <= 44 * 44) {
+        sg.lineStyle(thick + 3.2, color, 0.25);
+        sg.lineBetween(nozzle.x, nozzle.y, x, y);
+        sg.lineStyle(thick * 0.92, color, 0.88);
+        sg.lineBetween(nozzle.x, nozzle.y, x, y);
+        // Minimal pressurized mist fleck right at nozzle emission
+        if (this.quality.tier !== 'low') {
+          const jitter = Math.sin(this.levelTimeSec * 38 + drop.id) * 5;
+          sg.fillStyle(color, 0.55);
+          sg.fillCircle(nozzle.x + ux * 12 - uy * jitter, nozzle.y + uy * 12 + ux * jitter, 1.6);
+        }
+      }
+
+      // Join cohesive liquid body (break near the leading 4 droplets so the front beads into drops)
+      const isBreakingTip = i <= 3;
+      if (hasPrev && !isBreakingTip) {
+        const distSq = (x - prevX) * (x - prevX) + (y - prevY) * (y - prevY);
+        if (Math.abs(prevId - drop.id) <= 2 && distSq <= 48 * 48) {
+          // Soft translucent outer liquid edge
+          sg.lineStyle(thick + 3.0, color, 0.24);
+          sg.lineBetween(prevX, prevY, x, y);
+          // Thick liquid core
+          sg.lineStyle(thick * 0.88, color, 0.9);
+          sg.lineBetween(prevX, prevY, x, y);
+          // Organic swollen liquid bead at joint so stream reads as thick fluid, not a flat pipe
+          sg.fillStyle(color, 0.92);
+          sg.fillCircle(x, y, thick * 0.48);
+
+          // Intermittent flowing water glint (not a continuous rigid center line)
+          if (drop.id % 3 === 0) {
+            sg.lineStyle(Math.max(1.4, thick * 0.28), 0xfffce8, 0.65);
+            sg.lineBetween(prevX, prevY - thick * 0.14, x, y - thick * 0.14);
+          }
+        }
+      } else {
+        // Beading front / detaching liquid droplets
+        const beadR = clamp(thick * 0.48, 2.2, 4.6);
+        const tail = clamp(speed * 0.013, 3, 10);
+        sg.lineStyle(beadR * 1.35, color, 0.45);
+        sg.lineBetween(x - ux * tail, y - uy * tail, x, y);
+        sg.fillStyle(color, 0.92);
+        sg.fillCircle(x, y, beadR);
+        sg.fillStyle(0xfffbe6, 0.72);
+        sg.fillCircle(x - beadR * 0.25, y - beadR * 0.25, beadR * 0.34);
+      }
+
+      prevX = x;
+      prevY = y;
+      prevId = drop.id;
+      hasPrev = true;
+    }
+
+    // 2. Bounced liquid spray & tapering velocity-stretched beads
+    for (let i = 0; i < droplets.length; i++) {
+      const drop = droplets[i];
+      if (!drop.alive || drop.bounces === 0) continue;
+
+      const x = drop.state.x;
+      const y = drop.state.y;
       const bounceAge = drop.ageSec - (drop.bouncedAtSec ?? drop.ageSec);
       const fade = i === 0 ? 0.9 : clamp(1 - bounceAge / 0.58, 0.12, 0.92);
       const r = clamp(3.6 - drop.bounces * 0.75, 1.7, 3.6) * (0.55 + 0.45 * fade);

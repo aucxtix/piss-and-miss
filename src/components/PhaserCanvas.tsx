@@ -17,7 +17,7 @@ export const PhaserCanvas: React.FC = () => {
       height: WORLD_HEIGHT,
       backgroundColor: '#111827',
       scale: {
-        mode: Phaser.Scale.FIT,
+        mode: Phaser.Scale.EXPAND,
         autoCenter: Phaser.Scale.CENTER_BOTH,
       },
       scene: [MainScene],

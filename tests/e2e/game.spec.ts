@@ -52,10 +52,10 @@ test.describe('PISS & MISS End-to-End Browser Suite', () => {
     const afterAngle = await page.getByTestId('hud-angle').textContent();
     expect(afterAngle).not.toBe(beforeAngle);
 
-    // Test firing a short miss shot via pointer charge button
+    // Test firing a short miss shot via pointer charge button (bounces cleanly on ground!)
     const fireBtn = page.getByTestId('fire-charge-btn');
     await fireBtn.dispatchEvent('pointerdown');
-    await page.waitForTimeout(160);
+    await page.waitForTimeout(90);
     await fireBtn.dispatchEvent('pointerup');
     await expect(page.getByTestId('hud-shots-left')).toHaveText('7/8', { timeout: 6000 });
 
@@ -73,11 +73,11 @@ test.describe('PISS & MISS End-to-End Browser Suite', () => {
     await page.getByTestId('hud-mute-btn').click();
     await page.getByTestId('hud-mute-btn').click();
 
-    // Aim to 45° and charge ~335ms (pressure ~34%) to hit Level 1 Target!
+    // Aim to 45° and charge ~320ms (pressure ~33%) to hit Level 1 Target!
     await page.getByLabel('Aim Up').click();
     await page.getByLabel('Aim Up').click();
     await page.keyboard.down('Space');
-    await page.waitForTimeout(335);
+    await page.waitForTimeout(320);
     await page.keyboard.up('Space');
 
     // Wait for either Level Complete modal (hit) or shot completion; retry fine-tuned if slight FPS jitter occurred
@@ -87,7 +87,7 @@ test.describe('PISS & MISS End-to-End Browser Suite', () => {
     } catch {
       // One backup sweep if headless SwiftShader frame timing slightly shifted charge %
       await page.keyboard.down('Space');
-      await page.waitForTimeout(350);
+      await page.waitForTimeout(335);
       await page.keyboard.up('Space');
       await expect(modal).toBeVisible({ timeout: 6000 });
     }

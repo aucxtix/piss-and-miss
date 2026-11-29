@@ -179,6 +179,7 @@ export interface ShotResult {
   hitBullseye: boolean;
   hitSecretTarget: boolean;
   hitSun?: boolean;
+  bouncesCount?: number;
   ringsPassed: string[];
   blockedById?: string;
   closestDistanceToTarget: number;

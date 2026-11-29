@@ -70,6 +70,7 @@ export class MainScene extends Phaser.Scene {
   private activeChaosModifiers: ActiveChaosModifiers = {};
   private chaosTimerSec = 0;
   private chargeSoundCooldown = 0;
+  private bounceSoundCooldown = 0;
   private targetWobbleTimer = 0;
   private secretCollectedThisRun = false;
   private isNight = false;
@@ -125,19 +126,22 @@ export class MainScene extends Phaser.Scene {
     window.addEventListener('keydown', this.keyDownHandler, { passive: false });
     window.addEventListener('keyup', this.keyUpHandler);
 
-    // Pointer aiming on canvas
+    // Pointer aiming on canvas (world coordinates account for EXPAND camera scroll)
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       if (gameBridge.paused || this.levelCompleted || this.isShooting || !this.level) return;
       this.isPointerAiming = true;
-      this.aimTowardPointer(pointer.x, pointer.y);
+      this.aimTowardPointer(pointer.worldX, pointer.worldY);
     });
     this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
       if (!this.isPointerAiming || gameBridge.paused || this.levelCompleted || this.isShooting) return;
-      this.aimTowardPointer(pointer.x, pointer.y);
+      this.aimTowardPointer(pointer.worldX, pointer.worldY);
     });
     this.input.on('pointerup', () => {
       this.isPointerAiming = false;
     });
+
+    this.updateCameraViewport();
+    this.scale.on('resize', this.updateCameraViewport, this);
 
     gameBridge.registerSceneHandlers({
       loadLevel: (lvl) => this.setupLevel(lvl),
@@ -165,6 +169,7 @@ export class MainScene extends Phaser.Scene {
     }
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off('resize', this.updateCameraViewport, this);
       if (this.keyDownHandler) window.removeEventListener('keydown', this.keyDownHandler);
       if (this.keyUpHandler) window.removeEventListener('keyup', this.keyUpHandler);
       this.heldKeys.clear();
@@ -173,7 +178,15 @@ export class MainScene extends Phaser.Scene {
     });
   }
 
+  private updateCameraViewport(): void {
+    const cam = this.cameras?.main;
+    if (!cam) return;
+    cam.scrollX = -(this.scale.width - WORLD_WIDTH) / 2;
+    cam.scrollY = -(this.scale.height - WORLD_HEIGHT) / 2;
+  }
+
   private setupLevel(level: LevelConfig): void {
+    this.updateCameraViewport();
     this.level = level;
     this.levelTimeSec = 0;
     this.angleDeg = level.playerPos.x > level.target.x ? 135 : DEFAULT_ANGLE_DEG;
@@ -345,6 +358,10 @@ export class MainScene extends Phaser.Scene {
       this.emitStateIfChanged();
     }
 
+    if (this.bounceSoundCooldown > 0) {
+      this.bounceSoundCooldown = Math.max(0, this.bounceSoundCooldown - dt);
+    }
+
     // Step live physics stream
     if (this.isShooting) {
       const prevRings = this.streamSim.ringsPassed.size;
@@ -361,7 +378,12 @@ export class MainScene extends Phaser.Scene {
       for (const sp of this.streamSim.splashEvents) {
         this.spawnSplash(sp.x, sp.y, sp.kind);
         if (sp.kind === 'hit') audioManager.playSfx('splashBucket');
-        else if (sp.kind === 'sun') {
+        else if (sp.kind === 'bounce') {
+          if (this.bounceSoundCooldown <= 0) {
+            this.bounceSoundCooldown = 0.08;
+            audioManager.playSfx('bounce', 0.9 + Math.random() * 0.35);
+          }
+        } else if (sp.kind === 'sun') {
           if (!this.isNight) {
             this.isNight = true;
             this.expression = 'shocked';
@@ -489,7 +511,7 @@ export class MainScene extends Phaser.Scene {
   private spawnSplash(
     x: number,
     y: number,
-    kind: 'hit' | 'block' | 'ground' | 'secret' | 'sun'
+    kind: 'hit' | 'block' | 'ground' | 'secret' | 'sun' | 'bounce'
   ): void {
     if (gameBridge.settings?.reducedMotion) return;
     const streamHex = gameBridge.cosmetic?.streamColor ?? '#ffd60a';
@@ -501,19 +523,25 @@ export class MainScene extends Phaser.Scene {
         : kind === 'secret'
         ? 0xffbe0b
         : hexToNum(streamHex);
-    const count = kind === 'sun' ? 28 : kind === 'hit' || kind === 'secret' ? 14 : 6;
+    const count =
+      kind === 'sun' ? 28 : kind === 'hit' || kind === 'secret' ? 14 : kind === 'bounce' ? 4 : 6;
     for (let i = 0; i < count; i++) {
       const ang = kind === 'sun' ? Math.random() * Math.PI * 2 : -Math.PI * Math.random();
-      const spd = kind === 'sun' ? 70 + Math.random() * 220 : 80 + Math.random() * 190;
+      const spd =
+        kind === 'sun'
+          ? 70 + Math.random() * 220
+          : kind === 'bounce'
+          ? 45 + Math.random() * 95
+          : 80 + Math.random() * 190;
       this.splashes.push({
         x,
         y,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd - (kind === 'sun' ? 0 : 40),
-        life: kind === 'sun' ? 0.75 + Math.random() * 0.45 : 0.45 + Math.random() * 0.3,
+        life: kind === 'sun' ? 0.75 + Math.random() * 0.45 : kind === 'bounce' ? 0.28 : 0.45 + Math.random() * 0.3,
         maxLife: 1.2,
         color: baseColor,
-        radius: kind === 'sun' ? 6 + Math.random() * 6 : 3 + Math.random() * 3,
+        radius: kind === 'sun' ? 6 + Math.random() * 6 : kind === 'bounce' ? 2.5 : 3 + Math.random() * 3,
       });
     }
   }
@@ -567,11 +595,17 @@ export class MainScene extends Phaser.Scene {
     const g = this.bgGraphics;
     g.clear();
 
-    // Sky vertical gradient via crisp bands (Night Sky if Sun was hit!)
+    const extLeft = -1000;
+    const extWidth = WORLD_WIDTH + 2000;
+
+    // Sky vertical gradient via crisp bands extending above & horizontally for EXPAND fullscreen
     const skyTopHex = this.isNight ? '#070b1e' : theme.skyTop;
     const skyBotHex = this.isNight ? '#1b264f' : theme.skyBottom;
     const top = Phaser.Display.Color.HexStringToColor(skyTopHex);
     const bot = Phaser.Display.Color.HexStringToColor(skyBotHex);
+    g.fillStyle(top.color, 1);
+    g.fillRect(extLeft, -1000, extWidth, 1002);
+
     const bands = 18;
     const bandH = Math.ceil(GROUND_Y / bands);
     for (let i = 0; i < bands; i++) {
@@ -579,36 +613,38 @@ export class MainScene extends Phaser.Scene {
       const col = Phaser.Display.Color.Interpolate.ColorWithColor(top, bot, 100, t * 100);
       const hex = Phaser.Display.Color.GetColor(col.r, col.g, col.b);
       g.fillStyle(hex, 1);
-      g.fillRect(0, i * bandH, WORLD_WIDTH, bandH + 2);
+      g.fillRect(extLeft, i * bandH, extWidth, bandH + 2);
     }
 
-    // Starfield in Night Mode
+    // Starfield in Night Mode across full extended sky
     if (this.isNight) {
-      for (let i = 0; i < 42; i++) {
-        const sx = ((i * 197 + 43) % (WORLD_WIDTH - 40)) + 20;
-        const sy = ((i * 113 + 29) % (GROUND_Y - 190)) + 20;
+      for (let i = 0; i < 64; i++) {
+        const sx = ((i * 197 + 43) % (WORLD_WIDTH + 800)) - 400;
+        const sy = ((i * 113 + 29) % (GROUND_Y - 120)) - 120;
         const sr = i % 4 === 0 ? 2.8 : 1.7;
         g.fillStyle(0xfff3b0, i % 3 === 0 ? 0.95 : 0.7);
         g.fillCircle(sx, sy, sr);
       }
     }
 
-    // World-specific horizon scenery
+    // World-specific horizon scenery (extended left & right for full-screen monitors)
     if (this.level.worldId <= 2) {
       g.fillStyle(this.isNight ? 0x1b4332 : 0x40916c, this.isNight ? 0.65 : 0.35);
+      g.fillCircle(-180, GROUND_Y + 60, 230);
       g.fillCircle(240, GROUND_Y + 60, 220);
       g.fillCircle(720, GROUND_Y + 80, 260);
       g.fillCircle(1140, GROUND_Y + 50, 200);
+      g.fillCircle(1560, GROUND_Y + 60, 240);
       g.fillStyle(this.isNight ? 0x4a3b32 : 0x8d6e63, this.isNight ? 0.45 : 0.28);
-      for (let x = 20; x < WORLD_WIDTH; x += 48) {
+      for (let x = -500; x < WORLD_WIDTH + 500; x += 48) {
         g.fillRect(x, GROUND_Y - 34, 14, 34);
       }
-      g.fillRect(0, GROUND_Y - 22, WORLD_WIDTH, 6);
+      g.fillRect(extLeft, GROUND_Y - 22, extWidth, 6);
     } else {
       g.fillStyle(this.isNight ? 0x0f172a : hexToNum(theme.buildingColor), this.isNight ? 0.65 : 0.24);
-      for (let i = 0; i < 12; i++) {
+      for (let i = -4; i < 16; i++) {
         const bx = i * 115 + 10;
-        const bh = 80 + ((i * 53 + this.level.worldId * 29) % 130);
+        const bh = 80 + ((Math.abs(i) * 53 + this.level.worldId * 29) % 130);
         g.fillRect(bx, GROUND_Y - bh, 92, bh);
         if (this.isNight) {
           g.fillStyle(0xffd166, 0.7);
@@ -627,7 +663,6 @@ export class MainScene extends Phaser.Scene {
       g.fillCircle(SUN_POS.x, SUN_POS.y, 58);
       g.fillStyle(0xf8fafc, 0.96);
       g.fillCircle(SUN_POS.x, SUN_POS.y, 34);
-      // Crescent cutout matching night sky
       g.fillStyle(0x0b122b, 1);
       g.fillCircle(SUN_POS.x + 14, SUN_POS.y - 8, 28);
     } else {
@@ -637,11 +672,11 @@ export class MainScene extends Phaser.Scene {
       g.fillCircle(SUN_POS.x, SUN_POS.y, 38);
     }
 
-    // Ground & grass strip
+    // Ground & grass strip extending full-screen edge to edge
     g.fillStyle(this.isNight ? 0x1b4332 : hexToNum(theme.groundColor), 1);
-    g.fillRect(0, GROUND_Y, WORLD_WIDTH, WORLD_HEIGHT - GROUND_Y);
+    g.fillRect(extLeft, GROUND_Y, extWidth, WORLD_HEIGHT - GROUND_Y + 1000);
     g.lineStyle(4, 0x1e1b2e, 1);
-    g.lineBetween(0, GROUND_Y, WORLD_WIDTH, GROUND_Y);
+    g.lineBetween(extLeft, GROUND_Y, extLeft + extWidth, GROUND_Y);
   }
 
   private renderFrame(): void {
@@ -921,8 +956,8 @@ export class MainScene extends Phaser.Scene {
     cg.clear();
 
     const cos = gameBridge.cosmetic ?? {
-      shirtColor: '#d90429',
-      hatColor: '#d90429',
+      shirtColor: '#111827',
+      hatColor: '#111827',
       streamColor: '#ffd60a',
     };
     const stickColor = hexToNum(cos.shirtColor);
@@ -936,83 +971,82 @@ export class MainScene extends Phaser.Scene {
     // Upper body lean responds directly to aim angle
     const normElev = facingLeft ? 180 - this.angleDeg : this.angleDeg;
     const leanRad = (42 - normElev) * 0.005 * dir;
-    const jitterX = this.expression === 'strain' ? Math.sin(this.levelTimeSec * 45) * 2 : 0;
+    const jitterX = this.expression === 'strain' ? Math.sin(this.levelTimeSec * 45) * 2.5 : 0;
     const bounceY =
-      this.expression === 'celebrate' ? Math.abs(Math.sin(this.levelTimeSec * 10)) * -14 : 0;
+      this.expression === 'celebrate' ? Math.abs(Math.sin(this.levelTimeSec * 10)) * -18 : 0;
 
     const baseX = px + jitterX;
     const baseY = py + bounceY;
 
     // Ground shadow
-    cg.fillStyle(0x1e1b2e, 0.2);
-    cg.fillEllipse(px, py + 2, 42, 8);
+    cg.fillStyle(0x1e1b2e, 0.22);
+    cg.fillEllipse(px, py + 2, 58, 10);
 
-    // Hip & Spine coordinates (hand-drawn stickman proportions)
+    // Bigger Stickman Proportions (~1.42x larger!)
     const hipX = baseX;
-    const hipY = baseY - 20;
-    const shoulderX = baseX + Math.sin(leanRad) * 24;
-    const shoulderY = baseY - 56;
-    const neckX = baseX + Math.sin(leanRad) * 30;
-    const neckY = baseY - 64;
+    const hipY = baseY - 28;
+    const shoulderX = baseX + Math.sin(leanRad) * 34;
+    const shoulderY = baseY - 78;
+    const neckX = baseX + Math.sin(leanRad) * 42;
+    const neckY = baseY - 90;
 
     // Stick legs (splayed like the sketch)
-    cg.lineStyle(3.8, stickColor, 1);
-    cg.lineBetween(hipX, hipY, baseX - 16, baseY);
-    cg.lineBetween(hipX, hipY, baseX + 16, baseY);
+    cg.lineStyle(5, stickColor, 1);
+    cg.lineBetween(hipX, hipY, baseX - 22, baseY);
+    cg.lineBetween(hipX, hipY, baseX + 22, baseY);
 
     // Vertical stick spine
     cg.lineBetween(hipX, hipY, neckX, neckY);
 
     // Back arm angled down-back
-    cg.lineBetween(shoulderX, shoulderY, shoulderX - 19 * dir, shoulderY + 23);
+    cg.lineBetween(shoulderX, shoulderY, shoulderX - 27 * dir, shoulderY + 32);
 
     // Nozzle / Stick pointer anchored near lower torso & pointing along angleDeg
     const nozzle = getNozzlePosition(this.level.playerPos, this.angleDeg);
     const rad = (this.angleDeg * Math.PI) / 180;
     const ux = Math.cos(rad);
     const uy = -Math.sin(rad);
-    const shootPump = this.isShooting ? Math.sin(this.levelTimeSec * 26) * 4 : 0;
-    const nozzleRootX = baseX + Math.sin(leanRad) * 8;
-    const nozzleRootY = baseY - 28;
+    const shootPump = this.isShooting ? Math.sin(this.levelTimeSec * 26) * 5 : 0;
+    const nozzleRootX = baseX + Math.sin(leanRad) * 10;
+    const nozzleRootY = baseY - 40;
     const nozzleTipX = nozzle.x + ux * shootPump;
     const nozzleTipY = nozzle.y + uy * shootPump * 0.5;
 
-    cg.lineStyle(3.8, stickColor, 1);
+    cg.lineStyle(5, stickColor, 1);
     cg.lineBetween(nozzleRootX, nozzleRootY, nozzleTipX, nozzleTipY);
 
     // Front Aiming Arm & Moving Hand (moves with aim angle AND animates actively while firing!)
-    const handOscX = this.isShooting ? Math.sin(this.levelTimeSec * 26) * 5 * dir : 0;
-    const handOscY = this.isShooting ? Math.cos(this.levelTimeSec * 26) * 4 : 0;
+    const handOscX = this.isShooting ? Math.sin(this.levelTimeSec * 26) * 6 * dir : 0;
+    const handOscY = this.isShooting ? Math.cos(this.levelTimeSec * 26) * 5 : 0;
     const gripX = nozzleRootX + (nozzleTipX - nozzleRootX) * 0.78 + handOscX;
     const gripY = nozzleRootY + (nozzleTipY - nozzleRootY) * 0.78 + handOscY;
-    const elbowX = (shoulderX + gripX) * 0.5 + 7 * dir;
-    const elbowY = (shoulderY + gripY) * 0.5 + 3;
+    const elbowX = (shoulderX + gripX) * 0.5 + 10 * dir;
+    const elbowY = (shoulderY + gripY) * 0.5 + 4;
 
-    cg.lineStyle(3.6, stickColor, 1);
+    cg.lineStyle(4.8, stickColor, 1);
     cg.lineBetween(shoulderX, shoulderY, elbowX, elbowY);
     cg.lineBetween(elbowX, elbowY, gripX, gripY);
-    // Visible hand dot/grip moving on the nozzle
     cg.fillStyle(stickColor, 1);
-    cg.fillCircle(gripX, gripY, 3.6);
+    cg.fillCircle(gripX, gripY, 5);
 
-    // Round Stickman Head (white fill with bold red outline)
-    const headR = 18;
-    const headX = neckX + Math.sin(leanRad) * 8;
+    // Bigger Round Stickman Head (white fill with bold black outline)
+    const headR = 25;
+    const headX = neckX + Math.sin(leanRad) * 10;
     const headY = neckY - headR;
-    cg.fillStyle(0xffffff, 0.96);
+    cg.fillStyle(0xffffff, 0.98);
     cg.fillCircle(headX, headY, headR);
-    cg.lineStyle(3.6, stickColor, 1);
+    cg.lineStyle(4.8, stickColor, 1);
     cg.strokeCircle(headX, headY, headR);
 
     // Flat-top swept-back pompadour hair matching the uploaded sketch
-    const hairTopY = headY - headR - 11;
-    const hairBaseY = headY - headR + 4;
-    const backX = headX - 14 * dir;
-    const topBackX = headX - 17 * dir;
-    const tipHairX = headX + 25 * dir;
-    const frontCurveX = headX + 12 * dir;
+    const hairTopY = headY - headR - 15;
+    const hairBaseY = headY - headR + 5;
+    const backX = headX - 20 * dir;
+    const topBackX = headX - 24 * dir;
+    const tipHairX = headX + 34 * dir;
+    const frontCurveX = headX + 16 * dir;
 
-    cg.fillStyle(0xffffff, 0.95);
+    cg.fillStyle(0xffffff, 0.96);
     const hairPoly = [
       { x: backX, y: hairBaseY },
       { x: topBackX, y: hairTopY },
@@ -1020,47 +1054,46 @@ export class MainScene extends Phaser.Scene {
       { x: frontCurveX, y: hairBaseY },
     ];
     cg.fillPoints(hairPoly, true);
-    cg.lineStyle(3.2, hairColor, 1);
+    cg.lineStyle(4.2, hairColor, 1);
     cg.strokePoints(hairPoly, true);
-    // Vertical hair brush strokes inside the crown
     for (let s = -2; s <= 1; s++) {
-      const hx = headX + s * 6 * dir;
-      cg.lineBetween(hx, hairTopY + 1, hx + 1.5 * dir, hairBaseY - 2);
+      const hx = headX + s * 8.5 * dir;
+      cg.lineBetween(hx, hairTopY + 2, hx + 2 * dir, hairBaseY - 2);
     }
 
     // Stickman Face (2 round eyes, vertical line nose, expressive mouth)
-    const leftEyeX = headX - 6;
-    const rightEyeX = headX + 6;
-    const eyeY = headY - 4;
-    cg.lineStyle(2.6, stickColor, 1);
+    const leftEyeX = headX - 8.5;
+    const rightEyeX = headX + 8.5;
+    const eyeY = headY - 5;
+    cg.lineStyle(3.2, stickColor, 1);
 
     if (this.expression === 'embarrassed') {
-      cg.lineBetween(leftEyeX - 3, eyeY - 3, leftEyeX + 3, eyeY + 3);
-      cg.lineBetween(leftEyeX + 3, eyeY - 3, leftEyeX - 3, eyeY + 3);
-      cg.lineBetween(rightEyeX - 3, eyeY - 3, rightEyeX + 3, eyeY + 3);
-      cg.lineBetween(rightEyeX + 3, eyeY - 3, rightEyeX - 3, eyeY + 3);
+      cg.lineBetween(leftEyeX - 4, eyeY - 4, leftEyeX + 4, eyeY + 4);
+      cg.lineBetween(leftEyeX + 4, eyeY - 4, leftEyeX - 4, eyeY + 4);
+      cg.lineBetween(rightEyeX - 4, eyeY - 4, rightEyeX + 4, eyeY + 4);
+      cg.lineBetween(rightEyeX + 4, eyeY - 4, rightEyeX - 4, eyeY + 4);
     } else if (this.expression === 'strain' || this.expression === 'shocked') {
-      cg.strokeCircle(leftEyeX, eyeY, 4);
-      cg.strokeCircle(rightEyeX, eyeY, 4);
+      cg.strokeCircle(leftEyeX, eyeY, 5.5);
+      cg.strokeCircle(rightEyeX, eyeY, 5.5);
       cg.fillStyle(0x00b4d8, 1);
-      cg.fillCircle(headX - 15 * dir, headY - 6, 2.8);
+      cg.fillCircle(headX - 21 * dir, headY - 8, 3.6);
     } else {
-      cg.strokeCircle(leftEyeX, eyeY, 3.2);
-      cg.strokeCircle(rightEyeX, eyeY, 3.2);
+      cg.strokeCircle(leftEyeX, eyeY, 4.4);
+      cg.strokeCircle(rightEyeX, eyeY, 4.4);
     }
 
     // Small vertical nose line in the middle
-    cg.lineStyle(2.6, stickColor, 1);
-    cg.lineBetween(headX, headY + 1, headX, headY + 5);
+    cg.lineStyle(3.2, stickColor, 1);
+    cg.lineBetween(headX, headY + 1, headX, headY + 7);
 
     // Smile or O-mouth
     if (this.expression === 'strain' || this.expression === 'shocked') {
-      cg.strokeCircle(headX, headY + 10, 3.5);
+      cg.strokeCircle(headX, headY + 14, 4.6);
     } else if (this.expression === 'embarrassed') {
-      cg.lineBetween(headX - 6, headY + 11, headX + 6, headY + 9);
+      cg.lineBetween(headX - 8, headY + 15, headX + 8, headY + 12);
     } else {
       cg.beginPath();
-      cg.arc(headX, headY + 6, 7.5, 0.25, Math.PI - 0.25, false);
+      cg.arc(headX, headY + 8, 10.5, 0.25, Math.PI - 0.25, false);
       cg.strokePath();
     }
 
@@ -1105,31 +1138,45 @@ export class MainScene extends Phaser.Scene {
     const aliveDrops = this.streamSim.droplets.filter((d) => d.alive);
     if (aliveDrops.length === 0) return;
 
-    // Draw continuous ribbon connecting alive droplets from nozzle -> newest -> lead droplet
+    const unbouncedDrops = aliveDrops.filter((d) => d.bounces === 0);
+    const bouncedDrops = aliveDrops.filter((d) => d.bounces > 0);
+
+    // Draw continuous ribbon connecting unbounced airborne stream from nozzle
     const nozzle = this.level ? getNozzlePosition(this.level.playerPos, this.angleDeg) : null;
-    if (aliveDrops.length > 0 && nozzle) {
-      sg.lineStyle(9, 0x1e1b2e, 0.25);
+    if (unbouncedDrops.length > 0 && nozzle) {
+      sg.lineStyle(9, 0x1e1b2e, 0.22);
       sg.beginPath();
       sg.moveTo(nozzle.x, nozzle.y);
-      for (let i = aliveDrops.length - 1; i >= 0; i--) {
-        sg.lineTo(aliveDrops[i].state.x, aliveDrops[i].state.y);
+      for (let i = unbouncedDrops.length - 1; i >= 0; i--) {
+        sg.lineTo(unbouncedDrops[i].state.x, unbouncedDrops[i].state.y);
       }
       sg.strokePath();
 
       sg.lineStyle(6.5, color, 0.94);
       sg.beginPath();
       sg.moveTo(nozzle.x, nozzle.y);
-      for (let i = aliveDrops.length - 1; i >= 0; i--) {
-        sg.lineTo(aliveDrops[i].state.x, aliveDrops[i].state.y);
+      for (let i = unbouncedDrops.length - 1; i >= 0; i--) {
+        sg.lineTo(unbouncedDrops[i].state.x, unbouncedDrops[i].state.y);
       }
       sg.strokePath();
     }
 
-    for (const drop of aliveDrops) {
+    for (const drop of unbouncedDrops) {
       sg.fillStyle(0xffffff, 0.85);
       sg.fillCircle(drop.state.x, drop.state.y, 4.8);
       sg.fillStyle(color, 1);
       sg.fillCircle(drop.state.x, drop.state.y, 3.6);
+    }
+
+    // Bounced droplets render as plump bouncy golden balls!
+    for (const drop of bouncedDrops) {
+      const ballR = Math.max(4.5, 7 - drop.bounces * 0.7);
+      sg.lineStyle(2, 0x1e1b2e, 0.75);
+      sg.fillStyle(color, 1);
+      sg.fillCircle(drop.state.x, drop.state.y, ballR);
+      sg.strokeCircle(drop.state.x, drop.state.y, ballR);
+      sg.fillStyle(0xffffff, 0.85);
+      sg.fillCircle(drop.state.x - ballR * 0.3, drop.state.y - ballR * 0.3, ballR * 0.32);
     }
   }
 

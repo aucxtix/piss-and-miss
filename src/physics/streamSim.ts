@@ -7,7 +7,16 @@ import {
   TrickRing,
   Vec2,
 } from '../types/game';
-import { FIXED_DT, GROUND_Y, MAX_SIM_TIME, SUN_POS, SUN_RADIUS, WORLD_HEIGHT, WORLD_WIDTH } from './constants';
+import {
+  FIXED_DT,
+  GROUND_Y,
+  MAX_BOUNCES,
+  MAX_SIM_TIME,
+  SUN_POS,
+  SUN_RADIUS,
+  WORLD_HEIGHT,
+  WORLD_WIDTH,
+} from './constants';
 import {
   clamp,
   getObstacleStateAtTime,
@@ -22,6 +31,7 @@ import {
   evaluateTargetIntersection,
   getNozzlePosition,
   ParticleStepState,
+  reflectParticleOnBounce,
   stepPhysicsParticle,
 } from './simulator';
 
@@ -32,6 +42,7 @@ export interface LiveDroplet {
   prevY: number;
   alive: boolean;
   ageSec: number;
+  bounces: number;
   trail: Vec2[];
 }
 
@@ -72,12 +83,17 @@ export class LiveStreamSession {
   public blockedById?: string;
   public closestDist = Infinity;
   public landingPoint: Vec2 = { x: 0, y: 0 };
-  public splashEvents: { x: number; y: number; kind: 'hit' | 'block' | 'ground' | 'secret' | 'sun' }[] = [];
+  public splashEvents: {
+    x: number;
+    y: number;
+    kind: 'hit' | 'block' | 'ground' | 'secret' | 'sun' | 'bounce';
+  }[] = [];
 
   private accumulatorSec = 0;
   private spawnTimerSec = 0;
   private spawnedCount = 0;
   private maxDroplets = 26;
+  private leadFirstImpact = false;
   private leadEnded = false;
   private postLeadTimerSec = 0;
   private nextId = 1;
@@ -101,6 +117,7 @@ export class LiveStreamSession {
     this.accumulatorSec = 0;
     this.spawnTimerSec = 0;
     this.spawnedCount = 0;
+    this.leadFirstImpact = false;
     this.leadEnded = false;
     this.postLeadTimerSec = 0;
     this.hitTarget = false;
@@ -137,6 +154,7 @@ export class LiveStreamSession {
       prevY: nozzle.y,
       alive: true,
       ageSec: 0,
+      bounces: 0,
       trail: [{ x: nozzle.x, y: nozzle.y }],
     };
     this.droplets.push(drop);
@@ -172,8 +190,8 @@ export class LiveStreamSession {
     const simTime = this.config.startTimeSec + this.elapsedSec;
 
     this.spawnTimerSec += dt;
-    // Keep spawning continuous stream droplets until lead droplet hits or maxDroplets reached
-    if (!this.leadEnded && this.spawnTimerSec >= 0.011 && this.spawnedCount < this.maxDroplets) {
+    // Keep spawning continuous stream droplets until lead droplet makes its first impact
+    if (!this.leadFirstImpact && !this.leadEnded && this.spawnTimerSec >= 0.011 && this.spawnedCount < this.maxDroplets) {
       this.spawnTimerSec = 0;
       this.spawnDroplet();
     }
@@ -330,9 +348,23 @@ export class LiveStreamSession {
           dynObs.rotationDeg + extraSpin
         );
         if (hit.hit) {
-          if (i === 0 && !this.blockedById) {
+          if (i === 0) {
+            this.leadFirstImpact = true;
+            if (!this.blockedById) this.blockedById = obs.id;
+          }
+          const speed = Math.hypot(drop.state.vx, drop.state.vy);
+          if (drop.bounces < MAX_BOUNCES && speed > 90) {
+            drop.bounces++;
+            drop.state = reflectParticleOnBounce(drop.state, hit.point, hit.normal);
+            if (i === 0) {
+              this.leadTrajectory.push({ x: hit.point.x, y: hit.point.y, t: this.elapsedSec });
+              this.splashEvents.push({ x: hit.point.x, y: hit.point.y, kind: 'bounce' });
+            }
+            blocked = true;
+            break;
+          }
+          if (i === 0) {
             this.leadEnded = true;
-            this.blockedById = obs.id;
             this.landingPoint = hit.point;
             this.leadTrajectory.push({ x: hit.point.x, y: hit.point.y, t: this.elapsedSec });
           }
@@ -344,13 +376,25 @@ export class LiveStreamSession {
       }
       if (blocked) continue;
 
-      // Ground
+      // Ground (bouncy ball physics!)
       if (drop.state.y >= GROUND_Y) {
         const ratio = (GROUND_Y - drop.prevY) / (drop.state.y - drop.prevY || 1);
         const gx = drop.prevX + (drop.state.x - drop.prevX) * clamp(ratio, 0, 1);
+        const groundPt = { x: gx, y: GROUND_Y };
+        if (i === 0) this.leadFirstImpact = true;
+        const speed = Math.hypot(drop.state.vx, drop.state.vy);
+        if (drop.bounces < MAX_BOUNCES && speed > 90) {
+          drop.bounces++;
+          drop.state = reflectParticleOnBounce(drop.state, groundPt, { x: 0, y: -1 });
+          if (i === 0) {
+            this.leadTrajectory.push({ x: gx, y: GROUND_Y, t: this.elapsedSec });
+            this.splashEvents.push({ x: gx, y: GROUND_Y, kind: 'bounce' });
+          }
+          continue;
+        }
         if (i === 0) {
           this.leadEnded = true;
-          this.landingPoint = { x: gx, y: GROUND_Y };
+          this.landingPoint = groundPt;
           this.leadTrajectory.push({ x: gx, y: GROUND_Y, t: this.elapsedSec });
         }
         drop.alive = false;

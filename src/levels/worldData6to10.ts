@@ -22,7 +22,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: 280, windX: 0, windY: 0, airDrag: 0.04 },
     maxShots: 6,
     specialMechanicTag: 'Moon Gravity (0.4x)',
-    verifiedSolution: { angleDeg: 55, pressure: 25 },
+    verifiedSolution: { angleDeg: 56, pressure: 25 },
   },
   {
     id: 52,
@@ -40,7 +40,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: 1120, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Heavy Gravity (1.6x)',
-    verifiedSolution: { angleDeg: 45, pressure: 54 },
+    verifiedSolution: { angleDeg: 45, pressure: 53 },
   },
   {
     id: 53,
@@ -60,7 +60,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: -380, windX: 0, windY: 0, airDrag: 0.05 },
     maxShots: 6,
     specialMechanicTag: 'Reversed Gravity',
-    verifiedSolution: { angleDeg: 24, pressure: 58 },
+    verifiedSolution: { angleDeg: 24, pressure: 57 },
   },
   {
     id: 54,
@@ -82,7 +82,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: 45, windX: 0, windY: 0, airDrag: 0.02 },
     maxShots: 6,
     specialMechanicTag: 'Micro-Gravity',
-    verifiedSolution: { angleDeg: 2, pressure: 98 },
+    verifiedSolution: { angleDeg: 18, pressure: 58 },
   },
   {
     id: 55,
@@ -105,7 +105,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Anti-Grav Chamber',
-    verifiedSolution: { angleDeg: 57, pressure: 53 },
+    verifiedSolution: { angleDeg: 52, pressure: 51 },
   },
   {
     id: 56,
@@ -125,7 +125,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: 1020, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Gravity + Thruster',
-    verifiedSolution: { angleDeg: 65, pressure: 58 },
+    verifiedSolution: { angleDeg: 64, pressure: 58 },
   },
   {
     id: 57,
@@ -146,7 +146,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: -320, windX: 40, windY: 0, airDrag: 0.05 },
     maxShots: 6,
     specialMechanicTag: 'Reverse Slalom',
-    verifiedSolution: { angleDeg: 26, pressure: 80 },
+    verifiedSolution: { angleDeg: 24, pressure: 65 },
   },
   {
     id: 58,
@@ -176,7 +176,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: 240, windX: -35, windY: 0, airDrag: 0.04 },
     maxShots: 6,
     specialMechanicTag: 'Low-G Rotor',
-    verifiedSolution: { angleDeg: 45, pressure: 32 },
+    verifiedSolution: { angleDeg: 39, pressure: 50 },
   },
   {
     id: 59,
@@ -196,7 +196,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: 380, windX: 0, windY: 0, airDrag: 0.05 },
     maxShots: 5,
     specialMechanicTag: 'Downforce Beam',
-    verifiedSolution: { angleDeg: 54, pressure: 40 },
+    verifiedSolution: { angleDeg: 53, pressure: 39 },
   },
   {
     id: 60,
@@ -233,7 +233,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
       { type: 'gravity-flip', triggerAfterShots: 2, durationSec: 3.5, magnitude: 0.65, warningText: 'Gravity pulse active!' },
     ],
     specialMechanicTag: 'Gravity Lab Finale',
-    verifiedSolution: { angleDeg: 47, pressure: 32 },
+    verifiedSolution: { angleDeg: 44, pressure: 32 },
   },
 
   // ================= WORLD 7: EXTREME WEATHER (61-70) =================
@@ -253,7 +253,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -180, windY: 0, airDrag: 0.1 },
     maxShots: 6,
     specialMechanicTag: 'Strong Headwind',
-    verifiedSolution: { angleDeg: 45, pressure: 72 },
+    verifiedSolution: { angleDeg: 43, pressure: 65 },
   },
   {
     id: 62,
@@ -271,7 +271,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 260, windY: 0, airDrag: 0.08 },
     maxShots: 6,
     specialMechanicTag: 'Cyclone Tailwind',
-    verifiedSolution: { angleDeg: 64, pressure: 46 },
+    verifiedSolution: { angleDeg: 63, pressure: 45 },
   },
   {
     id: 63,
@@ -289,7 +289,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -60, windY: 0, airDrag: 0.09, gustAmplitude: 140, gustPeriodSec: 3.2 },
     maxShots: 6,
     specialMechanicTag: 'Oscillating Gusts',
-    verifiedSolution: { angleDeg: 45, pressure: 57 },
+    verifiedSolution: { angleDeg: 45, pressure: 56 },
   },
   {
     id: 64,
@@ -312,7 +312,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -40, windY: 0, airDrag: 0.08 },
     maxShots: 6,
     specialMechanicTag: 'Tornado Updraft',
-    verifiedSolution: { angleDeg: 50, pressure: 60 },
+    verifiedSolution: { angleDeg: 48, pressure: 59 },
   },
   {
     id: 65,
@@ -332,7 +332,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -50, windY: 80, airDrag: 0.14 },
     maxShots: 6,
     specialMechanicTag: 'Heavy Air Drag',
-    verifiedSolution: { angleDeg: 45, pressure: 72 },
+    verifiedSolution: { angleDeg: 45, pressure: 51 },
   },
   {
     id: 66,
@@ -353,7 +353,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 90, windY: 0, airDrag: 0.08, gustAmplitude: 90, gustPeriodSec: 3.5 },
     maxShots: 6,
     specialMechanicTag: 'Storm Gap',
-    verifiedSolution: { angleDeg: 48, pressure: 60 },
+    verifiedSolution: { angleDeg: 47, pressure: 59 },
   },
   {
     id: 67,
@@ -406,7 +406,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: 0.08 },
     maxShots: 5,
     specialMechanicTag: 'Wind Shear Layers',
-    verifiedSolution: { angleDeg: 44, pressure: 54 },
+    verifiedSolution: { angleDeg: 45, pressure: 52 },
   },
   {
     id: 69,
@@ -429,7 +429,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -90, windY: 0, airDrag: 0.08 },
     maxShots: 5,
     specialMechanicTag: 'Lighthouse Climb',
-    verifiedSolution: { angleDeg: 45, pressure: 81 },
+    verifiedSolution: { angleDeg: 47, pressure: 78 },
   },
   {
     id: 70,
@@ -466,7 +466,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
       { type: 'gust', triggerAfterShots: 2, durationSec: 4, magnitude: -100, warningText: 'Maha-jhonka aa gaya!' },
     ],
     specialMechanicTag: 'Weather Finale',
-    verifiedSolution: { angleDeg: 58, pressure: 68 },
+    verifiedSolution: { angleDeg: 58, pressure: 66 },
   },
 
   // ================= WORLD 8: IMPOSSIBLE MODE (71-80) =================
@@ -489,7 +489,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -65, windY: 0, airDrag: BASE_DRAG },
     maxShots: 3,
     specialMechanicTag: '3 Shots Limit',
-    verifiedSolution: { angleDeg: 51, pressure: 75 },
+    verifiedSolution: { angleDeg: 51, pressure: 74 },
   },
   {
     id: 72,
@@ -510,7 +510,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 35, windY: 0, airDrag: BASE_DRAG },
     maxShots: 4,
     specialMechanicTag: 'Needle Eye Gap',
-    verifiedSolution: { angleDeg: 52, pressure: 60 },
+    verifiedSolution: { angleDeg: 49, pressure: 58 },
   },
   {
     id: 73,
@@ -538,7 +538,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -50, windY: 0, airDrag: BASE_DRAG },
     maxShots: 4,
     specialMechanicTag: 'High-Speed Target',
-    verifiedSolution: { angleDeg: 45, pressure: 57 },
+    verifiedSolution: { angleDeg: 45, pressure: 59 },
   },
   {
     id: 74,
@@ -560,7 +560,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 4,
     specialMechanicTag: 'Shutter Matrix',
-    verifiedSolution: { angleDeg: 52, pressure: 65 },
+    verifiedSolution: { angleDeg: 47, pressure: 58 },
   },
   {
     id: 75,
@@ -580,7 +580,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -85, windY: 0, airDrag: BASE_DRAG },
     maxShots: 4,
     specialMechanicTag: 'Micro Target (38px)',
-    verifiedSolution: { angleDeg: 53, pressure: 66 },
+    verifiedSolution: { angleDeg: 52, pressure: 64 },
   },
   {
     id: 76,
@@ -603,7 +603,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 4,
     specialMechanicTag: 'Low Ceiling Corridor',
-    verifiedSolution: { angleDeg: 45, pressure: 60 },
+    verifiedSolution: { angleDeg: 45, pressure: 59 },
   },
   {
     id: 77,
@@ -627,7 +627,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     maxShots: 4,
     parPressureMax: 55,
     specialMechanicTag: 'Low-Pressure Gauntlet',
-    verifiedSolution: { angleDeg: 67, pressure: 50 },
+    verifiedSolution: { angleDeg: 68, pressure: 50 },
   },
   {
     id: 78,
@@ -658,7 +658,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -45, windY: 0, airDrag: BASE_DRAG },
     maxShots: 4,
     specialMechanicTag: 'Fast Twin Rotors',
-    verifiedSolution: { angleDeg: 51, pressure: 74 },
+    verifiedSolution: { angleDeg: 50, pressure: 67 },
   },
   {
     id: 79,
@@ -681,7 +681,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -55, windY: 0, airDrag: BASE_DRAG },
     maxShots: 4,
     specialMechanicTag: 'Vertical Slot Drop',
-    verifiedSolution: { angleDeg: 55, pressure: 62 },
+    verifiedSolution: { angleDeg: 41, pressure: 60 },
   },
   {
     id: 80,
@@ -716,7 +716,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -60, windY: 0, airDrag: BASE_DRAG },
     maxShots: 3,
     specialMechanicTag: 'Impossible Finale',
-    verifiedSolution: { angleDeg: 52, pressure: 66 },
+    verifiedSolution: { angleDeg: 53, pressure: 63 },
   },
 
   // ================= WORLD 9: CHAOS DIMENSION (81-90) =================
@@ -736,7 +736,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG, reversedControls: true },
     maxShots: 6,
     specialMechanicTag: 'Reversed Controls',
-    verifiedSolution: { angleDeg: 56, pressure: 61 },
+    verifiedSolution: { angleDeg: 55, pressure: 60 },
   },
   {
     id: 82,
@@ -761,7 +761,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Triple Airflow Surf',
-    verifiedSolution: { angleDeg: 45, pressure: 61 },
+    verifiedSolution: { angleDeg: 46, pressure: 59 },
   },
   {
     id: 83,
@@ -793,7 +793,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: 480, windX: -40, windY: 0, airDrag: 0.06, reversedControls: true },
     maxShots: 6,
     specialMechanicTag: 'Hidden Pot + Reverse',
-    verifiedSolution: { angleDeg: 44, pressure: 42 },
+    verifiedSolution: { angleDeg: 45, pressure: 39 },
   },
   {
     id: 84,
@@ -818,7 +818,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
       { type: 'gust', triggerAfterShots: 2, durationSec: 4, magnitude: -95, warningText: 'Chaos hawa chal padi!' },
     ],
     specialMechanicTag: 'Chaos Commentary',
-    verifiedSolution: { angleDeg: 63, pressure: 65 },
+    verifiedSolution: { angleDeg: 48, pressure: 62 },
   },
   {
     id: 85,
@@ -839,7 +839,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: -340, windX: 0, windY: 0, airDrag: 0.05, reversedControls: true },
     maxShots: 6,
     specialMechanicTag: 'Double Reversal',
-    verifiedSolution: { angleDeg: 22, pressure: 58 },
+    verifiedSolution: { angleDeg: 21, pressure: 55 },
   },
   {
     id: 86,
@@ -860,7 +860,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Reverse Facing Shot',
-    verifiedSolution: { angleDeg: 110, pressure: 57 },
+    verifiedSolution: { angleDeg: 111, pressure: 55 },
   },
   {
     id: 87,
@@ -894,7 +894,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -45, windY: 0, airDrag: BASE_DRAG },
     maxShots: 5,
     specialMechanicTag: 'Chaos Canyon',
-    verifiedSolution: { angleDeg: 46, pressure: 62 },
+    verifiedSolution: { angleDeg: 45, pressure: 61 },
   },
   {
     id: 88,
@@ -915,7 +915,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 40, windY: 0, airDrag: BASE_DRAG, pressureSensitivity: 2.0 },
     maxShots: 5,
     specialMechanicTag: 'High Pressure Wobble',
-    verifiedSolution: { angleDeg: 46, pressure: 65 },
+    verifiedSolution: { angleDeg: 45, pressure: 59 },
   },
   {
     id: 89,
@@ -946,7 +946,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -35, windY: 0, airDrag: BASE_DRAG, reversedControls: true },
     maxShots: 5,
     specialMechanicTag: 'Reverse Sync',
-    verifiedSolution: { angleDeg: 47, pressure: 76 },
+    verifiedSolution: { angleDeg: 50, pressure: 70 },
   },
   {
     id: 90,
@@ -984,7 +984,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
       { type: 'fan-surge', triggerAfterShots: 2, durationSec: 4, magnitude: 100, warningText: 'Chaos fan overdrive!' },
     ],
     specialMechanicTag: 'Chaos Dimension Boss',
-    verifiedSolution: { angleDeg: 47, pressure: 64 },
+    verifiedSolution: { angleDeg: 48, pressure: 62 },
   },
 
   // ================= WORLD 10: NIGHTMARE CHALLENGE (91-100) =================
@@ -1007,7 +1007,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -95, windY: 0, airDrag: BASE_DRAG },
     maxShots: 4,
     specialMechanicTag: 'Nightmare Entry',
-    verifiedSolution: { angleDeg: 50, pressure: 73 },
+    verifiedSolution: { angleDeg: 49, pressure: 71 },
   },
   {
     id: 92,
@@ -1029,7 +1029,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 25, windY: 0, airDrag: BASE_DRAG },
     maxShots: 4,
     specialMechanicTag: 'Triple Clockwork',
-    verifiedSolution: { angleDeg: 62, pressure: 69 },
+    verifiedSolution: { angleDeg: 44, pressure: 58 },
   },
   {
     id: 93,
@@ -1060,7 +1060,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -65, windY: 0, airDrag: 0.09, gustAmplitude: 95, gustPeriodSec: 3.2 },
     maxShots: 4,
     specialMechanicTag: 'Storm Window',
-    verifiedSolution: { angleDeg: 46, pressure: 67 },
+    verifiedSolution: { angleDeg: 45, pressure: 65 },
   },
   {
     id: 94,
@@ -1091,7 +1091,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: -350, windX: -30, windY: 0, airDrag: 0.05 },
     maxShots: 3,
     specialMechanicTag: 'Reverse Ceiling Boss',
-    verifiedSolution: { angleDeg: 22, pressure: 59 },
+    verifiedSolution: { angleDeg: 22, pressure: 58 },
   },
   {
     id: 95,
@@ -1114,7 +1114,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -50, windY: 0, airDrag: BASE_DRAG },
     maxShots: 4,
     specialMechanicTag: 'Jet Tunnel',
-    verifiedSolution: { angleDeg: 45, pressure: 60 },
+    verifiedSolution: { angleDeg: 44, pressure: 59 },
   },
   {
     id: 96,
@@ -1134,7 +1134,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: 980, windX: -60, windY: 0, airDrag: BASE_DRAG, reversedControls: true },
     maxShots: 4,
     specialMechanicTag: 'Heavy + Reversed',
-    verifiedSolution: { angleDeg: 45, pressure: 61 },
+    verifiedSolution: { angleDeg: 45, pressure: 60 },
   },
   {
     id: 97,
@@ -1157,7 +1157,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -60, windY: 0, airDrag: BASE_DRAG },
     maxShots: 4,
     specialMechanicTag: 'Micro Rooftop Sniper',
-    verifiedSolution: { angleDeg: 47, pressure: 78 },
+    verifiedSolution: { angleDeg: 47, pressure: 69 },
   },
   {
     id: 98,
@@ -1188,7 +1188,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -75, windY: 0, airDrag: BASE_DRAG },
     maxShots: 3,
     specialMechanicTag: 'Timing Gauntlet',
-    verifiedSolution: { angleDeg: 50, pressure: 76 },
+    verifiedSolution: { angleDeg: 52, pressure: 69 },
   },
   {
     id: 99,
@@ -1222,7 +1222,7 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -70, windY: 0, airDrag: 0.08, gustAmplitude: 80, gustPeriodSec: 3.4 },
     maxShots: 4,
     specialMechanicTag: 'Penultimate Boss',
-    verifiedSolution: { angleDeg: 45, pressure: 74 },
+    verifiedSolution: { angleDeg: 47, pressure: 59 },
   },
   {
     id: 100,
@@ -1282,6 +1282,6 @@ export const LEVELS_51_TO_100: LevelConfig[] = [
       { type: 'fan-surge', triggerAfterShots: 2, durationSec: 4, magnitude: 90, warningText: 'Boss Jet Overdrive!' },
     ],
     specialMechanicTag: 'FINAL BOSS (LEVEL 100)',
-    verifiedSolution: { angleDeg: 51, pressure: 67 },
+    verifiedSolution: { angleDeg: 49, pressure: 65 },
   },
 ];

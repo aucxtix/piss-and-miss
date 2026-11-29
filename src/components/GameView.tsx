@@ -196,9 +196,14 @@ export const GameView: React.FC<GameViewProps> = ({
   const gravRatio = (level.physics.gravity / 980).toFixed(1);
 
   return (
-    <div className="relative w-full h-full bg-[#0f172a] flex flex-col overflow-hidden">
-      {/* Top Gameplay HUD — compact & responsive on both mobile and desktop */}
-      <header className="z-20 bg-brand-surface border-b-4 border-brand-outline px-2.5 sm:px-3 py-1.5 sm:py-2 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
+    <div className="relative w-full h-full bg-[#0f172a] overflow-hidden">
+      {/* Full-Screen Phaser Canvas Area (fills 100% of screen on Desktop & Mobile, zero black bars!) */}
+      <main className="absolute inset-0 z-0">
+        <PhaserCanvas />
+      </main>
+
+      {/* Floating Top Gameplay HUD */}
+      <header className="absolute top-0 inset-x-0 z-20 bg-[#fff9e6]/90 backdrop-blur-md border-b-3 border-brand-outline px-2.5 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 shadow-sm">
         <div className="flex items-center gap-2 min-w-0">
           <span className="arcade-btn bg-brand-primary px-2 py-0.5 sm:px-2.5 sm:py-1 text-[11px] sm:text-sm font-extrabold">
             {mode === 'campaign' ? `LVL ${level.id}/100` : modeLabel ?? mode.toUpperCase()}
@@ -301,31 +306,26 @@ export const GameView: React.FC<GameViewProps> = ({
         </div>
       </header>
 
-      {/* Main Phaser Canvas Area */}
-      <main className="relative flex-1 min-h-0 bg-[#0f172a]">
-        <PhaserCanvas />
+      {/* Chaos / Event Floating Alert */}
+      {(snap.activeChaosBanner || toastText) && (
+        <div className="pointer-events-none absolute top-24 sm:top-16 left-1/2 -translate-x-1/2 z-20 bg-rose-600 text-white border-3 border-brand-outline px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl shadow-lg font-display font-bold text-xs sm:text-sm flex items-center gap-2 animate-bounce max-w-[92%] text-center">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>{snap.activeChaosBanner ?? toastText}</span>
+        </div>
+      )}
 
-        {/* Chaos / Event Floating Alert */}
-        {(snap.activeChaosBanner || toastText) && (
-          <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-20 bg-rose-600 text-white border-3 border-brand-outline px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl shadow-lg font-display font-bold text-xs sm:text-sm flex items-center gap-2 animate-bounce max-w-[92%] text-center">
-            <AlertTriangle className="w-4 h-4 shrink-0" />
-            <span>{snap.activeChaosBanner ?? toastText}</span>
-          </div>
-        )}
+      {/* Hinglish Voice Subtitle Caption */}
+      {subtitle && save.settings.subtitlesEnabled && (
+        <div
+          data-testid="voice-subtitle"
+          className="pointer-events-none absolute top-24 sm:top-16 lg:top-auto lg:bottom-16 left-1/2 -translate-x-1/2 z-20 bg-brand-ink/90 text-amber-200 border-2 border-amber-400 px-3 sm:px-5 py-1 sm:py-1.5 rounded-full font-display font-bold text-xs sm:text-base shadow-xl max-w-[92%] text-center"
+        >
+          🎙️ “{subtitle.text}”
+        </div>
+      )}
 
-        {/* Hinglish Voice Subtitle Caption — sits high on mobile/landscape so it never hides stickman/bucket */}
-        {subtitle && save.settings.subtitlesEnabled && (
-          <div
-            data-testid="voice-subtitle"
-            className="pointer-events-none absolute top-2 lg:top-auto lg:bottom-3 left-1/2 -translate-x-1/2 z-20 bg-brand-ink/90 text-amber-200 border-2 border-amber-400 px-3 sm:px-5 py-1 sm:py-1.5 rounded-full font-display font-bold text-xs sm:text-base shadow-xl max-w-[92%] text-center"
-          >
-            🎙️ “{subtitle.text}”
-          </div>
-        )}
-      </main>
-
-      {/* Bottom Interactive Controls — Ergonomic for BOTH Mobile Touch & Desktop */}
-      <footer className="z-20 bg-brand-surface border-t-4 border-brand-outline px-2.5 sm:px-3 py-2 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+      {/* Floating Bottom Interactive Controls — Ergonomic for BOTH Mobile Touch & Desktop */}
+      <footer className="absolute bottom-0 inset-x-0 z-20 bg-[#fff9e6]/92 backdrop-blur-md border-t-3 border-brand-outline px-2.5 sm:px-4 py-1.5 sm:py-2 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
         {/* Mobile Touch Angle Slider (<768px) */}
         <div className="flex md:hidden items-center gap-2">
           <span className="bg-white border-2 border-brand-ink rounded-lg px-2 py-1 text-xs font-extrabold whitespace-nowrap">

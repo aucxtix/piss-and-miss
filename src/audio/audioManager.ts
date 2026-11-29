@@ -12,7 +12,8 @@ export type SfxKind =
   | 'ring'
   | 'secret'
   | 'fail'
-  | 'chaos';
+  | 'chaos'
+  | 'bounce';
 
 export interface SubtitleEvent {
   text: string;
@@ -148,6 +149,9 @@ class AudioManager {
         case 'chaos':
           this.tone(now, 480, 220, 0.2, 'sawtooth', 0.18 * gainLevel);
           this.tone(now + 0.15, 220, 560, 0.2, 'sawtooth', 0.18 * gainLevel);
+          break;
+        case 'bounce':
+          this.tone(now, 240 * pitchFactor, 520 * pitchFactor, 0.08, 'sine', 0.12 * gainLevel);
           break;
       }
     } catch {

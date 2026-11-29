@@ -22,7 +22,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 8,
     specialMechanicTag: 'Welcome Shot',
-    verifiedSolution: { angleDeg: 45, pressure: 34 },
+    verifiedSolution: { angleDeg: 45, pressure: 33 },
   },
   {
     id: 2,
@@ -40,7 +40,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 7,
     specialMechanicTag: 'Distance Control',
-    verifiedSolution: { angleDeg: 45, pressure: 49 },
+    verifiedSolution: { angleDeg: 45, pressure: 47 },
   },
   {
     id: 3,
@@ -60,7 +60,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 7,
     specialMechanicTag: 'High Lob',
-    verifiedSolution: { angleDeg: 61, pressure: 52 },
+    verifiedSolution: { angleDeg: 59, pressure: 50 },
   },
   {
     id: 4,
@@ -80,7 +80,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 7,
     specialMechanicTag: 'Elevated Target',
-    verifiedSolution: { angleDeg: 45, pressure: 56 },
+    verifiedSolution: { angleDeg: 45, pressure: 55 },
   },
   {
     id: 5,
@@ -101,7 +101,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     maxShots: 6,
     parPressureMax: 45,
     specialMechanicTag: 'Low Pressure Precision',
-    verifiedSolution: { angleDeg: 45, pressure: 22 },
+    verifiedSolution: { angleDeg: 37, pressure: 42 },
   },
   {
     id: 6,
@@ -122,7 +122,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Double Wall Arc',
-    verifiedSolution: { angleDeg: 60, pressure: 62 },
+    verifiedSolution: { angleDeg: 59, pressure: 60 },
   },
   {
     id: 7,
@@ -143,7 +143,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Window Thread',
-    verifiedSolution: { angleDeg: 49, pressure: 53 },
+    verifiedSolution: { angleDeg: 47, pressure: 52 },
   },
   {
     id: 8,
@@ -161,7 +161,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 90, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Gentle Tailwind',
-    verifiedSolution: { angleDeg: 45, pressure: 53 },
+    verifiedSolution: { angleDeg: 45, pressure: 52 },
   },
   {
     id: 9,
@@ -182,7 +182,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Balcony Drop',
-    verifiedSolution: { angleDeg: 39, pressure: 42 },
+    verifiedSolution: { angleDeg: 37, pressure: 41 },
   },
   {
     id: 10,
@@ -204,7 +204,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -45, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'World 1 Boss Exam',
-    verifiedSolution: { angleDeg: 53, pressure: 67 },
+    verifiedSolution: { angleDeg: 53, pressure: 65 },
   },
 
   // ================= WORLD 2: BACKYARD CHAOS (11-20) =================
@@ -228,7 +228,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Updraft Fan',
-    verifiedSolution: { angleDeg: 47, pressure: 46 },
+    verifiedSolution: { angleDeg: 45, pressure: 45 },
   },
   {
     id: 12,
@@ -256,7 +256,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 20, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Moving Target',
-    verifiedSolution: { angleDeg: 45, pressure: 55 },
+    verifiedSolution: { angleDeg: 45, pressure: 53 },
   },
   {
     id: 13,
@@ -278,7 +278,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 30, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Long Range Boost',
-    verifiedSolution: { angleDeg: 53, pressure: 60 },
+    verifiedSolution: { angleDeg: 52, pressure: 59 },
   },
   {
     id: 14,
@@ -296,7 +296,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -55, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Small Target',
-    verifiedSolution: { angleDeg: 45, pressure: 55 },
+    verifiedSolution: { angleDeg: 45, pressure: 54 },
   },
   {
     id: 15,
@@ -326,7 +326,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Vertical Mover',
-    verifiedSolution: { angleDeg: 58, pressure: 62 },
+    verifiedSolution: { angleDeg: 56, pressure: 62 },
   },
   {
     id: 16,
@@ -346,7 +346,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Headwind Fan',
-    verifiedSolution: { angleDeg: 45, pressure: 61 },
+    verifiedSolution: { angleDeg: 45, pressure: 60 },
   },
   {
     id: 17,
@@ -367,7 +367,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 30, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Under-Over Tunnel',
-    verifiedSolution: { angleDeg: 45, pressure: 58 },
+    verifiedSolution: { angleDeg: 45, pressure: 57 },
   },
   {
     id: 18,
@@ -391,7 +391,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Fan Combo',
-    verifiedSolution: { angleDeg: 45, pressure: 56 },
+    verifiedSolution: { angleDeg: 45, pressure: 55 },
   },
   {
     id: 19,
@@ -421,7 +421,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -40, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Moving Gate',
-    verifiedSolution: { angleDeg: 45, pressure: 61 },
+    verifiedSolution: { angleDeg: 45, pressure: 60 },
   },
   {
     id: 20,
@@ -458,7 +458,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
       { type: 'fan-surge', triggerAfterShots: 2, durationSec: 4, magnitude: 90, warningText: 'Pankha tez ho raha hai!' },
     ],
     specialMechanicTag: 'World 2 Finale',
-    verifiedSolution: { angleDeg: 56, pressure: 63 },
+    verifiedSolution: { angleDeg: 55, pressure: 62 },
   },
 
   // ================= WORLD 3: CITY MADNESS (21-30) =================
@@ -481,7 +481,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'City Overpass',
-    verifiedSolution: { angleDeg: 46, pressure: 60 },
+    verifiedSolution: { angleDeg: 45, pressure: 59 },
   },
   {
     id: 22,
@@ -502,7 +502,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 25, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Window Shot',
-    verifiedSolution: { angleDeg: 53, pressure: 58 },
+    verifiedSolution: { angleDeg: 53, pressure: 57 },
   },
   {
     id: 23,
@@ -524,7 +524,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -40, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Rooftop Duel',
-    verifiedSolution: { angleDeg: 45, pressure: 66 },
+    verifiedSolution: { angleDeg: 45, pressure: 64 },
   },
   {
     id: 24,
@@ -550,7 +550,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Double Window',
-    verifiedSolution: { angleDeg: 50, pressure: 64 },
+    verifiedSolution: { angleDeg: 49, pressure: 63 },
   },
   {
     id: 25,
@@ -573,7 +573,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -35, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'AC Exhaust',
-    verifiedSolution: { angleDeg: 45, pressure: 60 },
+    verifiedSolution: { angleDeg: 45, pressure: 58 },
   },
   {
     id: 26,
@@ -593,7 +593,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 40, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Skyline Arc',
-    verifiedSolution: { angleDeg: 66, pressure: 61 },
+    verifiedSolution: { angleDeg: 65, pressure: 60 },
   },
   {
     id: 27,
@@ -624,7 +624,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -20, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Glass Elevator',
-    verifiedSolution: { angleDeg: 45, pressure: 69 },
+    verifiedSolution: { angleDeg: 45, pressure: 68 },
   },
   {
     id: 28,
@@ -646,7 +646,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 60, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Metro Slalom',
-    verifiedSolution: { angleDeg: 47, pressure: 61 },
+    verifiedSolution: { angleDeg: 46, pressure: 60 },
   },
   {
     id: 29,
@@ -669,7 +669,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Penthouse Thermal',
-    verifiedSolution: { angleDeg: 52, pressure: 78 },
+    verifiedSolution: { angleDeg: 57, pressure: 72 },
   },
   {
     id: 30,
@@ -704,7 +704,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -45, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'City Finale',
-    verifiedSolution: { angleDeg: 48, pressure: 66 },
+    verifiedSolution: { angleDeg: 47, pressure: 65 },
   },
 
   // ================= WORLD 4: AIRPORT CHAOS (31-40) =================
@@ -728,7 +728,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Jet Stream',
-    verifiedSolution: { angleDeg: 63, pressure: 56 },
+    verifiedSolution: { angleDeg: 62, pressure: 54 },
   },
   {
     id: 32,
@@ -759,7 +759,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Timed Shutter',
-    verifiedSolution: { angleDeg: 45, pressure: 58 },
+    verifiedSolution: { angleDeg: 45, pressure: 57 },
   },
   {
     id: 33,
@@ -792,7 +792,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 25, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Tarmac Carts',
-    verifiedSolution: { angleDeg: 45, pressure: 58 },
+    verifiedSolution: { angleDeg: 45, pressure: 57 },
   },
   {
     id: 34,
@@ -815,7 +815,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -30, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'ATC Tower',
-    verifiedSolution: { angleDeg: 45, pressure: 76 },
+    verifiedSolution: { angleDeg: 45, pressure: 77 },
   },
   {
     id: 35,
@@ -848,7 +848,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 40, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Boarding Tunnel',
-    verifiedSolution: { angleDeg: 26, pressure: 68 },
+    verifiedSolution: { angleDeg: 24, pressure: 68 },
   },
   {
     id: 36,
@@ -901,7 +901,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -60, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Taxiing Target',
-    verifiedSolution: { angleDeg: 53, pressure: 61 },
+    verifiedSolution: { angleDeg: 52, pressure: 59 },
   },
   {
     id: 38,
@@ -922,7 +922,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 40, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Wing Clearance',
-    verifiedSolution: { angleDeg: 54, pressure: 60 },
+    verifiedSolution: { angleDeg: 53, pressure: 59 },
   },
   {
     id: 39,
@@ -943,7 +943,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -50, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Dual Shutters',
-    verifiedSolution: { angleDeg: 46, pressure: 68 },
+    verifiedSolution: { angleDeg: 45, pressure: 67 },
   },
   {
     id: 40,
@@ -980,7 +980,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
       { type: 'gust', triggerAfterShots: 2, durationSec: 3.5, magnitude: 80, warningText: 'Runway pe tez jhonka aaya!' },
     ],
     specialMechanicTag: 'Airport Finale',
-    verifiedSolution: { angleDeg: 45, pressure: 67 },
+    verifiedSolution: { angleDeg: 48, pressure: 61 },
   },
 
   // ================= WORLD 5: CONSTRUCTION ZONE (41-50) =================
@@ -1012,7 +1012,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Rotating Crane',
-    verifiedSolution: { angleDeg: 60, pressure: 66 },
+    verifiedSolution: { angleDeg: 57, pressure: 60 },
   },
   {
     id: 42,
@@ -1043,7 +1043,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 30, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Moving Scaffold',
-    verifiedSolution: { angleDeg: 45, pressure: 59 },
+    verifiedSolution: { angleDeg: 45, pressure: 58 },
   },
   {
     id: 43,
@@ -1067,7 +1067,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -40, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Steel Slalom',
-    verifiedSolution: { angleDeg: 46, pressure: 65 },
+    verifiedSolution: { angleDeg: 45, pressure: 63 },
   },
   {
     id: 44,
@@ -1097,7 +1097,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 25, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Suspended Target',
-    verifiedSolution: { angleDeg: 49, pressure: 65 },
+    verifiedSolution: { angleDeg: 48, pressure: 64 },
   },
   {
     id: 45,
@@ -1118,7 +1118,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Dual Rotors',
-    verifiedSolution: { angleDeg: 56, pressure: 67 },
+    verifiedSolution: { angleDeg: 51, pressure: 58 },
   },
   {
     id: 46,
@@ -1141,7 +1141,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 50, windY: 0, airDrag: BASE_DRAG },
     maxShots: 6,
     specialMechanicTag: 'Dust Exhaust',
-    verifiedSolution: { angleDeg: 45, pressure: 58 },
+    verifiedSolution: { angleDeg: 44, pressure: 57 },
   },
   {
     id: 47,
@@ -1164,7 +1164,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: 0, windY: 0, airDrag: BASE_DRAG },
     maxShots: 5,
     specialMechanicTag: 'Low Girder Shot',
-    verifiedSolution: { angleDeg: 43, pressure: 58 },
+    verifiedSolution: { angleDeg: 42, pressure: 57 },
   },
   {
     id: 48,
@@ -1185,7 +1185,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     physics: { gravity: BASE_GRAV, windX: -35, windY: 0, airDrag: BASE_DRAG },
     maxShots: 5,
     specialMechanicTag: 'Steep Shaft Drop',
-    verifiedSolution: { angleDeg: 62, pressure: 71 },
+    verifiedSolution: { angleDeg: 45, pressure: 69 },
   },
   {
     id: 49,
@@ -1217,7 +1217,7 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
     maxShots: 5,
     parPressureMax: 55,
     specialMechanicTag: 'Pressure Cap Bonus',
-    verifiedSolution: { angleDeg: 45, pressure: 41 },
+    verifiedSolution: { angleDeg: 45, pressure: 40 },
   },
   {
     id: 50,
@@ -1255,6 +1255,6 @@ export const LEVELS_1_TO_50: LevelConfig[] = [
       { type: 'platform-spin', triggerAfterShots: 2, durationSec: 5, magnitude: 45, warningText: 'Crane tez ghoomne laga!' },
     ],
     specialMechanicTag: 'Level 50 Boss',
-    verifiedSolution: { angleDeg: 50, pressure: 69 },
+    verifiedSolution: { angleDeg: 45, pressure: 66 },
   },
 ];

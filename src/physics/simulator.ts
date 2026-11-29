@@ -12,10 +12,12 @@ import {
 } from '../types/game';
 import {
   AIRFLOW_ZONE_SCALE,
+  BOUNCE_RESTITUTION,
   FIXED_DT,
   GLOBAL_WIND_SCALE,
   GROUND_Y,
   MAX_ANGLE_DEG,
+  MAX_BOUNCES,
   MAX_LAUNCH_SPEED,
   MAX_PRESSURE,
   MAX_SIM_TIME,
@@ -261,6 +263,31 @@ export function evaluateTargetIntersection(
   };
 }
 
+export function reflectParticleOnBounce(
+  state: ParticleStepState,
+  hitPoint: Vec2,
+  normal: Vec2,
+  restitution = BOUNCE_RESTITUTION
+): ParticleStepState {
+  const dot = state.vx * normal.x + state.vy * normal.y;
+  if (dot >= 0) {
+    return {
+      x: hitPoint.x + normal.x * 2,
+      y: hitPoint.y + normal.y * 2,
+      vx: state.vx * 0.9,
+      vy: state.vy * 0.9,
+    };
+  }
+  const nvx = (state.vx - (1 + restitution) * dot * normal.x) * 0.9;
+  const nvy = (state.vy - (1 + restitution) * dot * normal.y) * 0.96;
+  return {
+    x: hitPoint.x + normal.x * 2,
+    y: hitPoint.y + normal.y * 2,
+    vx: nvx,
+    vy: nvy,
+  };
+}
+
 export function calculateShotScore(params: {
   outcome: ShotOutcome;
   hitBullseye: boolean;
@@ -317,6 +344,7 @@ export function simulateShot(input: SimulationInput): ShotResult {
   let hitSun = false;
   let blockedById: string | undefined;
   let rimHit = false;
+  let bouncesCount = 0;
   let landingPoint: Vec2 = { x: state.x, y: state.y };
   let flightTime = 0;
 
@@ -409,7 +437,7 @@ export function simulateShot(input: SimulationInput): ShotResult {
     }
 
     // 4. Check obstacles (solid walls, buildings, moving platforms, rotating bars)
-    let earliestObsHit: { id: string; t: number; point: Vec2 } | null = null;
+    let earliestObsHit: { id: string; t: number; point: Vec2; normal: Vec2 } | null = null;
     for (const obs of input.obstacles) {
       const dynObs = getObstacleStateAtTime(obs, simTime);
       if (!dynObs.active) continue;
@@ -429,22 +457,37 @@ export function simulateShot(input: SimulationInput): ShotResult {
         dynObs.rotationDeg + extraSpin
       );
       if (hit.hit && (!earliestObsHit || hit.t < earliestObsHit.t)) {
-        earliestObsHit = { id: obs.id, t: hit.t, point: hit.point };
+        earliestObsHit = { id: obs.id, t: hit.t, point: hit.point, normal: hit.normal };
       }
     }
 
     if (earliestObsHit) {
-      blockedById = earliestObsHit.id;
+      if (!blockedById) blockedById = earliestObsHit.id;
+      const speed = Math.hypot(state.vx, state.vy);
+      if (bouncesCount < MAX_BOUNCES && speed > 90) {
+        bouncesCount++;
+        state = reflectParticleOnBounce(state, earliestObsHit.point, earliestObsHit.normal);
+        trajectory.push({ x: earliestObsHit.point.x, y: earliestObsHit.point.y, t: flightTime });
+        continue;
+      }
       landingPoint = earliestObsHit.point;
       trajectory.push({ x: landingPoint.x, y: landingPoint.y, t: flightTime });
       break;
     }
 
-    // 5. Ground & World bounds
+    // 5. Ground & World bounds (bouncy-ball physics!)
     if (state.y >= GROUND_Y) {
       const ratio = (GROUND_Y - prevY) / (state.y - prevY || 1);
       const gx = prevX + (state.x - prevX) * clamp(ratio, 0, 1);
-      landingPoint = { x: gx, y: GROUND_Y };
+      const groundPt = { x: gx, y: GROUND_Y };
+      const speed = Math.hypot(state.vx, state.vy);
+      if (bouncesCount < MAX_BOUNCES && speed > 90) {
+        bouncesCount++;
+        state = reflectParticleOnBounce(state, groundPt, { x: 0, y: -1 });
+        trajectory.push({ x: gx, y: GROUND_Y, t: flightTime });
+        continue;
+      }
+      landingPoint = groundPt;
       trajectory.push({ x: landingPoint.x, y: landingPoint.y, t: flightTime });
       break;
     }
@@ -498,6 +541,7 @@ export function simulateShot(input: SimulationInput): ShotResult {
     hitBullseye,
     hitSecretTarget,
     hitSun,
+    bouncesCount,
     ringsPassed: Array.from(ringsPassedSet),
     blockedById,
     closestDistanceToTarget: closestDist,

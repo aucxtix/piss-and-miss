@@ -3,10 +3,10 @@ import { AchievementDef, CosmeticDef, LevelConfig, SaveData, ShotResult } from '
 export const COSMETICS: CosmeticDef[] = [
   {
     id: 'classic-chintu',
-    name: 'Classic Stickman',
-    description: 'Signature red notebook stickman & golden stream.',
-    shirtColor: '#d90429',
-    hatColor: '#d90429',
+    name: 'Classic Black Stickman',
+    description: 'OG ink-black stickman & bouncy golden stream.',
+    shirtColor: '#111827',
+    hatColor: '#111827',
     streamColor: '#ffd60a',
   },
   {

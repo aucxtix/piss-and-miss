@@ -22,8 +22,11 @@ export const DEFAULT_DRAG = 0.05; // 1/s
 export const GLOBAL_WIND_SCALE = 1.75;
 export const AIRFLOW_ZONE_SCALE = 2.35;
 
-export const NOZZLE_OFFSET_Y = -34;
-export const NOZZLE_REACH = 28;
+export const NOZZLE_OFFSET_Y = -48;
+export const NOZZLE_REACH = 38;
+
+export const BOUNCE_RESTITUTION = 0.66;
+export const MAX_BOUNCES = 3;
 
 export const SUN_POS = { x: 1090, y: 120 };
 export const SUN_RADIUS = 52;

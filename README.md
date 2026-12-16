@@ -14,7 +14,7 @@
 
 </div>
 
----
+--- 
 
 ## 🎮 Gameplay Showcase
 
@@ -29,7 +29,7 @@
 | **Secret Easter Egg:** Aim high at max pressure to extinguish the Sun — turning the sky starry night with a crescent moon! | **Built for both Desktop & Mobile:** Touch aim slider, drag-to-aim canvas, hold-to-aim D-pad, and thumb-friendly fire trigger. |
 
 ---
-
+ 
 ## ✨ Core Features
 
 - **Custom 120 Hz Deterministic Physics Engine**: Frame-rate-independent fixed-timestep projectile solver (`FIXED_DT = 1/120` s) with swept OBB & circle collision checks — zero tunneling through thin walls, rotating bars, or moving platforms.
